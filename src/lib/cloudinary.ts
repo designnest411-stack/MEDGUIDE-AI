@@ -4,6 +4,7 @@
  */
 
 import { uploadAssetServerFn } from "./cloudinary.functions";
+import { getAuthHeaders } from "./auth-headers";
 
 export interface CloudinaryUploadResult {
   url: string;
@@ -100,12 +101,14 @@ export async function uploadToCloudinary(
       const payload =
         typeof fileOrDataUrl === "string" ? fileOrDataUrl : await fileToDataUrl(fileOrDataUrl);
 
+      const headers = await getAuthHeaders();
       const serverRes = await uploadAssetServerFn({
         data: {
           dataUrl: payload,
           folder: options.folder || "medguide-clinical",
           tags: options.tags || ["clinical", "patient-record"],
         },
+        headers,
       });
 
       if (serverRes.success && serverRes.secureUrl) {

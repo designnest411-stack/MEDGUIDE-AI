@@ -110,9 +110,9 @@ function ClinicalGateway() {
         <div className="max-w-4xl w-full grid md:grid-cols-12 gap-8 items-center">
           {/* Left Column: Brand & Value Proposition */}
           <div className="md:col-span-7 space-y-5 text-left">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+            <div className="inline-flex items-center gap-2 rounded-md border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
               <Sparkles className="h-3.5 w-3.5" />
-              Autonomous Multi-Agent Clinical Engine
+              Adaptive Evidence-Grounded Clinical Engine
             </div>
 
             <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-foreground leading-[1.15]">
@@ -120,9 +120,9 @@ function ClinicalGateway() {
             </h2>
 
             <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-xl">
-              MEDGUIDE AI orchestrates 12 specialized clinical agents: structuring patient intake,
-              querying PubMed literature, analyzing chest radiographs, and verifying drug
-              interactions with a deterministic safety interceptor.
+              MEDGUIDE AI runs an adaptive parallel clinical DAG: structuring patient intake,
+              retrieving PubMed and Europe PMC abstracts, screening medications via RxNorm and
+              openFDA SPLs, and verifying every differential claim deterministically.
             </p>
 
             {/* Core Trust Pillars */}

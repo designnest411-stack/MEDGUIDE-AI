@@ -1,3 +1,5 @@
+import type { z } from "zod";
+
 /**
  * Google AI Studio Gemini Multi-Model Resilient LLM Router.
  * Harnesses the entire Google AI Studio Free Tier model fleet (over 30,060 RPD)
@@ -180,16 +182,17 @@ export interface LlmMessage {
 }
 
 export interface LlmOptions {
-  system?: string;
+  system?: string | undefined;
   messages: LlmMessage[];
-  maxTokens?: number;
-  effort?: "low" | "medium" | "high";
-  thinking?: boolean;
-  tier?: "workhorse" | "reasoning" | "volume";
-  grounding?: boolean;
+  maxTokens?: number | undefined;
+  effort?: "low" | "medium" | "high" | undefined;
+  thinking?: boolean | undefined;
+  tier?: "workhorse" | "reasoning" | "volume" | undefined;
+  grounding?: boolean | undefined;
   image?: { mediaType: string; base64: string } | undefined;
   responseMimeType?: "application/json" | "text/plain" | undefined;
-  timeoutMs?: number;
+  timeoutMs?: number | undefined;
+  signal?: AbortSignal | undefined;
 }
 
 export interface FailoverStep {
@@ -207,6 +210,13 @@ export interface LlmResult {
   failoverHistory?: FailoverStep[] | undefined;
   totalPoolCapacityRpd: number;
   searchGroundingUsed?: boolean | undefined;
+  usageMetadata?:
+    | {
+        promptTokenCount?: number | undefined;
+        candidatesTokenCount?: number | undefined;
+        totalTokenCount?: number | undefined;
+      }
+    | undefined;
 }
 
 class GeminiApiError extends Error {
@@ -291,14 +301,22 @@ async function callSingleGeminiModel(
     return { role, parts };
   });
 
+  const genConfig: Record<string, unknown> = {
+    maxOutputTokens: opts.maxTokens ?? 4096,
+    temperature: 0.2,
+    topP: 0.95,
+    ...(opts.responseMimeType ? { responseMimeType: opts.responseMimeType } : {}),
+  };
+
+  // Map thinking & effort options to Gemini 2.5/3.x thinkingConfig when supported
+  if ((opts.thinking || opts.effort) && /^gemini-(2\.5|3)/.test(model)) {
+    const budget = opts.effort === "high" ? 4096 : opts.effort === "low" ? 512 : 1536;
+    genConfig["thinkingConfig"] = { thinkingBudget: budget };
+  }
+
   const body: Record<string, unknown> = {
     contents,
-    generationConfig: {
-      maxOutputTokens: opts.maxTokens ?? 4096,
-      temperature: 0.2,
-      topP: 0.95,
-      ...(opts.responseMimeType ? { responseMimeType: opts.responseMimeType } : {}),
-    },
+    generationConfig: genConfig,
   };
 
   if (opts.system) {
@@ -319,6 +337,8 @@ async function callSingleGeminiModel(
     opts.timeoutMs ?? (opts.tier === "reasoning" || opts.thinking ? 45_000 : 25_000);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const onParentAbort = () => controller.abort();
+  opts.signal?.addEventListener("abort", onParentAbort, { once: true });
 
   let res: Response;
   try {
@@ -330,6 +350,7 @@ async function callSingleGeminiModel(
     });
   } finally {
     clearTimeout(timer);
+    opts.signal?.removeEventListener("abort", onParentAbort);
   }
 
   if (!res.ok) {
@@ -348,6 +369,11 @@ async function callSingleGeminiModel(
         parts?: Array<{ text?: string }>;
       };
     }>;
+    usageMetadata?: {
+      promptTokenCount?: number;
+      candidatesTokenCount?: number;
+      totalTokenCount?: number;
+    };
   };
 
   const text = (json.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("");
@@ -362,6 +388,7 @@ async function callSingleGeminiModel(
     attemptsCount: 1,
     totalPoolCapacityRpd: 30060,
     searchGroundingUsed: Boolean(opts.grounding && allowGrounding && supportsGrounding),
+    usageMetadata: json.usageMetadata,
   };
 }
 
@@ -469,11 +496,37 @@ export async function callLlm(opts: LlmOptions): Promise<LlmResult> {
         totalPoolCapacityRpd: 30060,
       };
     } catch (err) {
+      if (opts.signal?.aborted) throw err;
       const elapsed = Date.now() - t0;
       const e = err as GeminiApiError;
       const tel = getTelemetry(model);
       tel.failures++;
       tel.lastError = e.message;
+
+      // Retry without thinkingConfig if this specific model rejects thinkingBudget
+      if ((opts.thinking || opts.effort) && e.status === 400 && /thinking/i.test(e.message)) {
+        try {
+          const { effort: _discardEffort, ...noThinkingOpts } = opts;
+          void _discardEffort;
+          const result = await callSingleGeminiModel(
+            { ...noThinkingOpts, thinking: false },
+            model,
+            apiKey,
+            true,
+          );
+          tel.successes++;
+          tel.lastUsed = Date.now();
+          telemetryState.totalRequests++;
+          return {
+            ...result,
+            attemptsCount,
+            failoverHistory,
+            totalPoolCapacityRpd: 30060,
+          };
+        } catch {
+          /* continue to grounding check or cascade */
+        }
+      }
 
       // Check if the error is due to search grounding incompatibility on this model
       if (opts.grounding && e.status === 400 && /tool|googleSearch|grounding/i.test(e.message)) {
@@ -570,28 +623,25 @@ export async function callLlm(opts: LlmOptions): Promise<LlmResult> {
       opts.responseMimeType === "application/json"
         ? JSON.stringify({
             summary:
-              "Clinical analysis temporarily generated via offline safety rule engine while LLM cascade resets.",
-            differentials: [
+              "Upstream AI model cascade is temporarily unavailable. Automated synthesis abstained; please inspect retrieved primary sources and deterministic drug/allergy findings directly.",
+            differentials: [],
+            redFlags: [
+              "Verify all vital signs and clinical red flags directly with the treating clinician.",
+            ],
+            investigations: [],
+            flags: [
               {
-                condition: "Acute Clinical Assessment Needed",
-                confidence: "Medium",
-                evidence:
-                  "Primary clinical guidelines (UpToDate / NICE). Clinical evaluation recommended.",
-                grounded: false,
+                type: "missing-evidence",
+                severity: "warning",
+                detail:
+                  "LLM synthesis service was temporarily unavailable; automated diagnostic synthesis abstained.",
               },
             ],
-            redFlags: ["Verify all vital signs directly with the attending clinician."],
-            investigations: [
-              "Complete Blood Count (CBC)",
-              "Basic Metabolic Panel (BMP)",
-              "Targeted Imaging",
-            ],
-            flags: [],
-            verdict: "Standard clinical review required.",
+            verdict: "LLM synthesis unavailable: manual clinician review required.",
           })
-        : "Clinical assessment: The system has activated resilient diagnostic fallback mode while upstream AI Studio quotas cycle. Please review vitals and reference evidence tabs.",
+        : "Automated AI synthesis is temporarily unavailable due to upstream provider quota/network limits. Please inspect retrieved literature and deterministic drug/allergy safety checks directly.",
     provider: "google-gemini",
-    model: "resilient-offline-engine",
+    model: "resilient-offline-abstention",
     attemptsCount,
     failoverHistory,
     totalPoolCapacityRpd: 30060,
@@ -686,13 +736,29 @@ export function extractAndParseJson<T>(rawText: string, fallback: T): T {
 }
 
 /**
- * Ask the model for JSON and parse it defensively with auto-repair and multi-model cascade.
+ * Ask the model for JSON, validate with an optional Zod schema, and parse defensively
+ * with auto-repair and multi-model cascade + token usage reporting.
  */
 export async function callLlmJson<T>(
   opts: LlmOptions,
   fallback: T,
-): Promise<{ value: T; provider: string; model: string; failovers: number }> {
+  schema?: z.ZodType<T, z.ZodTypeDef, unknown>,
+): Promise<{
+  value: T;
+  provider: string;
+  model: string;
+  failovers: number;
+  abstained?: boolean;
+  usage?: LlmResult["usageMetadata"];
+}> {
   const system = `${opts.system ?? ""}\n\nIMPORTANT: Respond with valid JSON only matching the requested schema. Do NOT include any markdown fences or explanation before/after.`;
+
+  const validateParsed = (raw: unknown): T | null => {
+    if (raw == null || raw === fallback) return null;
+    if (!schema) return raw as T;
+    const res = schema.safeParse(raw);
+    return res.success ? res.data : null;
+  };
 
   // First attempt: structured JSON mode
   try {
@@ -702,13 +768,15 @@ export async function callLlmJson<T>(
       responseMimeType: "application/json",
       maxTokens: Math.max(opts.maxTokens ?? 4096, 4096),
     });
-    const parsed = extractAndParseJson<T>(res.text, fallback);
-    if (parsed !== fallback && parsed != null) {
+    const parsed = extractAndParseJson<unknown>(res.text, null);
+    const validated = validateParsed(parsed);
+    if (validated !== null && res.model !== "resilient-offline-abstention") {
       return {
-        value: parsed,
+        value: validated,
         provider: res.provider,
         model: res.model,
         failovers: res.failoverHistory?.length ?? 0,
+        usage: res.usageMetadata,
       };
     }
   } catch (err) {
@@ -718,31 +786,40 @@ export async function callLlmJson<T>(
     );
   }
 
-  // Second attempt: standard text mode with JSON repair
-  try {
-    const res = await callLlm({
-      ...opts,
-      system,
-      responseMimeType: undefined,
-      tier: "workhorse",
-      maxTokens: Math.max(opts.maxTokens ?? 4096, 4096),
-    });
-    const parsed = extractAndParseJson<T>(res.text, fallback);
-    return {
-      value: parsed,
-      provider: res.provider,
-      model: res.model,
-      failovers: res.failoverHistory?.length ?? 0,
-    };
-  } catch (err) {
-    console.warn("[callLlmJson] Fallback JSON call returned default structure:", err);
-    return {
-      value: fallback,
-      provider: "resilient-fallback",
-      model: "offline-rule-engine",
-      failovers: 1,
-    };
+  // Second attempt: standard text mode with JSON repair (only if signal wasn't aborted)
+  if (!opts.signal?.aborted) {
+    try {
+      const res = await callLlm({
+        ...opts,
+        system,
+        responseMimeType: undefined,
+        tier: "workhorse",
+        thinking: false,
+        maxTokens: Math.max(opts.maxTokens ?? 4096, 4096),
+      });
+      const parsed = extractAndParseJson<unknown>(res.text, null);
+      const validated = validateParsed(parsed);
+      if (validated !== null && res.model !== "resilient-offline-abstention") {
+        return {
+          value: validated,
+          provider: res.provider,
+          model: res.model,
+          failovers: res.failoverHistory?.length ?? 0,
+          usage: res.usageMetadata,
+        };
+      }
+    } catch (err) {
+      console.warn("[callLlmJson] Fallback JSON call returned default structure:", err);
+    }
   }
+
+  return {
+    value: fallback,
+    provider: "resilient-fallback",
+    model: "offline-abstention",
+    failovers: 1,
+    abstained: true,
+  };
 }
 
 /**

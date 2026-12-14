@@ -1,7 +1,9 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   CircleDashed,
   ExternalLink,
   Loader2,
@@ -95,7 +97,7 @@ export function ConfidenceBadge({ band }: { band: ConfidenceBand }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[0.68rem] font-medium uppercase tracking-[0.12em] backdrop-blur-xs select-none",
+        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[0.68rem] font-medium uppercase tracking-[0.12em] select-none",
         BAND_STYLES[band],
       )}
       title={
@@ -104,12 +106,7 @@ export function ConfidenceBadge({ band }: { band: ConfidenceBand }) {
           : "Confidence band derived from retrieval, agreement and safety signals."
       }
     >
-      <span className="relative flex h-1.5 w-1.5">
-        {!insufficient && (
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-75" />
-        )}
-        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-current" />
-      </span>
+      <span className="h-1.5 w-1.5 rounded-sm bg-current" />
       {insufficient ? "Evidence insufficient" : `Confidence ${band}`}
     </span>
   );
@@ -120,13 +117,13 @@ export function GroundingBadge({ grounded }: { grounded?: boolean | undefined })
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[0.64rem] font-medium uppercase tracking-[0.1em] backdrop-blur-xs select-none",
+        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[0.64rem] font-medium uppercase tracking-[0.1em] select-none",
         grounded
           ? "border-evidence/30 bg-evidence/10 text-evidence"
           : "border-warning/30 bg-warning/10 text-warning",
       )}
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+      <span className="h-1.5 w-1.5 rounded-sm bg-current" />
       {grounded ? "Sourced" : "Reasoning only"}
     </span>
   );
@@ -186,14 +183,44 @@ export function AgentPill({
   );
 }
 
+const SCOPE_LABELS: Record<
+  NonNullable<EvidenceSource["textScope"]>,
+  { label: string; style: string }
+> = {
+  "full-text-oa": {
+    label: "OA Full Text",
+    style: "border-success/40 bg-success/10 text-success",
+  },
+  abstract: {
+    label: "Abstract",
+    style: "border-primary/35 bg-primary/10 text-primary",
+  },
+  label: {
+    label: "FDA Label",
+    style: "border-evidence/40 bg-evidence/10 text-evidence",
+  },
+  "metadata-only": {
+    label: "Metadata Only",
+    style: "border-border/70 bg-muted/40 text-muted-foreground",
+  },
+  "search-portal": {
+    label: "Search Portal",
+    style: "border-warning/40 bg-warning/10 text-warning",
+  },
+};
+
 export function EvidenceItem({ source }: { source: EvidenceSource }) {
+  const [expanded, setExpanded] = useState(false);
+  const scopeMeta = source.textScope ? SCOPE_LABELS[source.textScope] : undefined;
+  const bodyText = expanded
+    ? (source.abstract ?? source.snippet)
+    : (source.snippet ?? source.abstract);
+  const canExpand =
+    Boolean(source.abstract) &&
+    (source.abstract!.length > 210 || (source.snippet && source.abstract !== source.snippet));
+
   return (
-    <a
-      href={source.url ?? "#"}
-      target="_blank"
-      rel="noreferrer"
-      className="group block rounded-xl border border-border/70 dark:border-white/[0.07] bg-card/50 p-3.5 shadow-xs backdrop-blur-xs transition-all duration-200 hover:-translate-y-[1px] hover:border-primary/40 hover:bg-card/90 hover:shadow-sm"
-    >
+    <div className="group rounded-xl border border-border/70 dark:border-white/[0.07] bg-card/50 p-3.5 shadow-xs backdrop-blur-xs transition-all duration-200 hover:-translate-y-[1px] hover:border-primary/40 hover:bg-card/90 hover:shadow-sm">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-evidence">
           {source.source}
@@ -203,29 +230,76 @@ export function EvidenceItem({ source }: { source: EvidenceSource }) {
         )}
         {source.level && (
           <span
-            className="rounded-full border border-border/70 bg-muted/50 px-2 py-0.5 font-mono text-[0.62rem] uppercase tracking-[0.1em] text-muted-foreground"
+            className="rounded-md border border-border/70 bg-muted/50 px-2 py-0.5 font-mono text-[0.62rem] uppercase tracking-[0.1em] text-muted-foreground"
             title={`Evidence tier ${source.level.rank}`}
           >
             T{source.level.rank} · {source.level.label}
           </span>
         )}
+        {scopeMeta && (
+          <span
+            className={cn(
+              "rounded-md border px-1.5 py-0.5 font-mono text-[0.6rem] uppercase tracking-[0.08em]",
+              scopeMeta.style,
+            )}
+          >
+            {scopeMeta.label}
+          </span>
+        )}
         <span className="ml-auto font-mono text-[0.65rem] text-muted-foreground/70">
           {source.id}
         </span>
-        <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground/40 transition-colors group-hover:text-primary" />
       </div>
-      <p className="mt-1.5 text-sm font-medium leading-snug group-hover:text-primary transition-colors">
-        {source.title}
-      </p>
-      {source.snippet && (
-        <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
-          {source.snippet}
+      <a
+        href={source.url ?? "#"}
+        target="_blank"
+        rel="noreferrer"
+        className="mt-1.5 flex items-start justify-between gap-2 text-sm font-medium leading-snug transition-colors hover:text-primary"
+      >
+        <span>{source.title}</span>
+        <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground/50 transition-colors group-hover:text-primary" />
+      </a>
+      {bodyText && (
+        <p
+          className={cn(
+            "mt-1.5 text-xs leading-relaxed text-muted-foreground",
+            !expanded && "line-clamp-3",
+          )}
+        >
+          {bodyText}
         </p>
       )}
-      {source.authors && (
-        <p className="mt-2 font-mono text-[0.7rem] text-muted-foreground/80">{source.authors}</p>
-      )}
-    </a>
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+        {source.authors && (
+          <p className="font-mono text-[0.7rem] text-muted-foreground/80">{source.authors}</p>
+        )}
+        {source.doi && (
+          <span className="font-mono text-[0.65rem] text-muted-foreground/75">
+            DOI: {source.doi}
+          </span>
+        )}
+        {source.pmcid && (
+          <span className="font-mono text-[0.65rem] text-success/85">{source.pmcid}</span>
+        )}
+        {canExpand && (
+          <button
+            type="button"
+            onClick={() => setExpanded((prev) => !prev)}
+            className="ml-auto inline-flex items-center gap-1 rounded-md border border-border/60 bg-muted/30 px-2 py-0.5 font-mono text-[0.65rem] text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+          >
+            {expanded ? (
+              <>
+                Hide abstract <ChevronUp className="h-3 w-3" />
+              </>
+            ) : (
+              <>
+                Read abstract <ChevronDown className="h-3 w-3" />
+              </>
+            )}
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 

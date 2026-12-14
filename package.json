@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "eval": "npx tsx eval/evaluate_benchmark.ts",
+    "eval:live": "npx tsx eval/evaluate_benchmark.ts --live",
     "test": "vitest run"
   },
   "dependencies": {

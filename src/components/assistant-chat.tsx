@@ -35,8 +35,8 @@ const CLINICAL_SUGGESTIONS: SuggestionGroup[] = [
     category: "Differential Reasoning",
     icon: GitFork,
     prompts: [
-      "How are differential probabilities weighted across multi-agent consensus?",
-      "What is the difference between Grounded and Reasoning-only claims?",
+      "How is differential confidence calibrated from retrieved abstracts and entailment?",
+      "What is the difference between Sourced, Entailed, and Reasoning-only claims?",
     ],
   },
   {
@@ -59,18 +59,20 @@ const CLINICAL_SUGGESTIONS: SuggestionGroup[] = [
     category: "Imaging & Workflows",
     icon: Activity,
     prompts: [
-      "How should I interpret the Grad-CAM activation heatmap on chest X-rays?",
-      "How do I export an Epic-ready clinical consultation report?",
+      "How do I interpret chest X-ray Pre-Flight QC and uncalibrated Vision scores?",
+      "How do I export a structured clinical consultation report?",
     ],
   },
 ];
 
 export function AssistantChat({
   threadId,
+  context,
   className,
   compact,
 }: {
   threadId: string;
+  context?: string | undefined;
   className?: string;
   compact?: boolean;
 }) {
@@ -131,6 +133,7 @@ export function AssistantChat({
           headers,
           body: JSON.stringify({
             page,
+            ...(context ? { context } : {}),
             messages: next.map((m) => ({ role: m.role, content: m.content })),
           }),
           signal: controller.signal,
@@ -165,7 +168,7 @@ export function AssistantChat({
         textareaRef.current?.focus();
       }
     },
-    [messages, page, pending, threadId],
+    [messages, page, pending, threadId, context],
   );
 
   const handleCopyMessage = (id: string, content: string) => {

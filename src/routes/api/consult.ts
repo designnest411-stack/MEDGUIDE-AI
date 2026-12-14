@@ -83,7 +83,7 @@ export const Route = createFileRoute("/api/consult")({
             };
             try {
               const { runConsultation } = await import("@/lib/agents/orchestrator.server");
-              const result = await runConsultation(input, send);
+              const result = await runConsultation(input, send, { signal: request.signal });
               send({ type: "done", result });
             } catch (err) {
               send({ type: "error", message: (err as Error).message ?? "Consultation failed" });

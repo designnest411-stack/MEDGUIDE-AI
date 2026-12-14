@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 
+const PUBLIC_ROUTES = new Set(["/", "/privacy", "/terms"]);
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = React.useState<User | null>(null);
   const [loading, setLoading] = React.useState(true);
@@ -17,6 +19,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const navigate = useNavigate();
   const location = useRouterState({ select: (s) => s.location });
+  const isPublicRoute = PUBLIC_ROUTES.has(location.pathname);
 
   React.useEffect(() => {
     setMounted(true);
@@ -99,6 +102,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setIsLoggingIn(false);
       });
   };
+
+  if (isPublicRoute) {
+    return <>{children}</>;
+  }
 
   if (!mounted || loading) {
     return (

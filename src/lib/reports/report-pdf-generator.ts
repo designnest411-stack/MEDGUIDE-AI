@@ -11,9 +11,6 @@
  *   Page 2: Biomedical Evidence, Pharmacovigilance, Bibliography & Physician Sign-Off
  * Eliminates orphan line spillovers and blank trailing pages completely.
  */
-import jsPDF from "jspdf";
-import QRCode from "qrcode";
-
 import { type StructuredClinicalReport, parseClinicalReport } from "./clinical-report-parser";
 
 export interface PdfExportOptions {
@@ -53,6 +50,9 @@ export function sanitizeMedicalText(text: string): string {
 export async function generateClinicalReportPdf(options: PdfExportOptions): Promise<void> {
   const { title, patientName, markdown, createdAt, reportId } = options;
   const structured: StructuredClinicalReport = parseClinicalReport(markdown, title);
+
+  // Lazy-load heavy PDF & QR vendor chunks only when user explicitly exports
+  const [{ jsPDF }, { default: QRCode }] = await Promise.all([import("jspdf"), import("qrcode")]);
 
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth(); // 595.28 pt

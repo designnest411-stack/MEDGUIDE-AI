@@ -178,7 +178,7 @@ References
       markdown: liveReportText,
       createdAt: 1724323479000,
       reportId: "EQSytLmCxyDjll",
-    })) as any;
+    })) as unknown as { getNumberOfPages(): number };
     expect(doc.getNumberOfPages()).toBe(2);
   });
 

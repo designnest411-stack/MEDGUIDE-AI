@@ -1,16 +1,22 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { query, orderBy, addDoc, deleteDoc, doc } from "firebase/firestore";
 import { useAuthState } from "react-firebase-hooks/auth";
 import {
+  AlertTriangle,
   Cloud,
+  Columns2,
+  Contrast,
   ExternalLink,
   Image as ImageIcon,
   Loader2,
   ScanEye,
+  ShieldCheck,
   Trash2,
   Upload,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -21,13 +27,21 @@ import { Button } from "@/components/ui/button";
 import { CardContent, CardHeader } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 
 import { Label } from "@/components/ui/label";
 import { getCollections, useTypedCollection, type ImagingRecord } from "@/lib/db";
 import { auth } from "@/lib/firebase";
-import { SALIENCY_GRID, computeSaliency, heatColor } from "@/lib/imaging/xray";
+import {
+  SALIENCY_GRID,
+  assessRadiographImage,
+  computeSaliency,
+  heatColor,
+} from "@/lib/imaging/xray";
+import type { RadiographQcResult } from "@/lib/imaging/radiograph-qc";
 import { analyzeXray } from "@/lib/imaging/imaging.functions";
+import { getAuthHeaders } from "@/lib/auth-headers";
 import {
   uploadToCloudinary,
   getCloudinaryThumbnail,
@@ -80,6 +94,13 @@ function ImagingPage() {
   const [uploadStatus, setUploadStatus] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
   const [overlay, setOverlay] = useState(true);
+  const [sideBySide, setSideBySide] = useState(false);
+  const [heatmapOpacity, setHeatmapOpacity] = useState(0.55);
+  const [zoom, setZoom] = useState(1);
+  const [invertGray, setInvertGray] = useState(false);
+  const [highContrast, setHighContrast] = useState(false);
+  const [qcReport, setQcReport] = useState<RadiographQcResult | null>(null);
+  const [cloudConsent, setCloudConsent] = useState(false);
   const [result, setResult] = useState<ImagingResult | null>(null);
 
   const [user] = useAuthState(auth);
@@ -131,6 +152,19 @@ function ImagingPage() {
       setDataUrl(scaledUrl);
       setFileName(file.name);
       setResult(null);
+      setZoom(1);
+      setQcReport(null);
+
+      // Run synchronous client-side Pre-Flight Quality & OOD Gate on pixel buffer
+      const probe = new Image();
+      probe.onload = async () => {
+        const qc = await assessRadiographImage(probe);
+        setQcReport(qc);
+        if (!qc.passed) {
+          toast.warning(qc.rejectionReason ?? "Image failed chest radiograph quality/OOD check.");
+        }
+      };
+      probe.src = scaledUrl;
     } catch {
       toast.error("Could not read the selected image file.");
     }
@@ -169,6 +203,14 @@ function ImagingPage() {
 
   const run = async () => {
     if (!dataUrl) return;
+    if (qcReport && !qcReport.passed) {
+      toast.error(qcReport.rejectionReason ?? "Image rejected by radiograph OOD/quality gate.");
+      return;
+    }
+    if (!cloudConsent) {
+      toast.error("Please confirm de-identification and consent to Gemini Vision review first.");
+      return;
+    }
     setBusy(true);
     setProgress(0);
     setResult(null);
@@ -180,42 +222,60 @@ function ImagingPage() {
     if (mediaType === "image/jpg") mediaType = "image/jpeg";
 
     try {
+      const headers = await getAuthHeaders();
       const analysis = await analyze({
-        data: { base64: rawBase64, mediaType },
+        data: { base64: rawBase64, mediaType, consentToCloudVlm: true },
+        headers,
       });
 
-      // Show the radiological read straight away; the saliency overlay is a
-      // slower in-browser pass that gets attached to the same result after.
+      const qcSummary = qcReport
+        ? {
+            passed: qcReport.passed,
+            width: qcReport.width,
+            height: qcReport.height,
+            saturation: qcReport.saturation,
+            contrastRange: qcReport.contrastRange,
+            warnings: qcReport.warnings,
+            rejectionReason: qcReport.rejectionReason,
+          }
+        : undefined;
+
       const base: ImagingResult = {
         findings: analysis.findings,
         quality: analysis.quality,
         narrative: analysis.narrative,
-        modelName: "Vision agent only",
+        modelName: `Gemini Vision (${analysis.provider}) · uncalibrated`,
+        saliencyMode: "unavailable",
+        consentToCloudVlm: true,
+        ...(qcSummary ? { qcReport: qcSummary } : {}),
         conditions: analysis.conditions,
         urgency: analysis.urgency,
         nextSteps: analysis.nextSteps,
       };
       setResult(base);
 
-      let heatmap: number[][] | number[] | undefined;
-      let modelName = "Vision agent only";
-      try {
-        if (imgRef.current) {
-          const sal = await computeSaliency(imgRef.current, undefined, (d, t) =>
-            setProgress(Math.round((d / t) * 100)),
-          );
-          // Flatten 2D heatmap to 1D for Firestore compatibility
-          heatmap = Array.isArray(sal.heatmap?.[0]) ? sal.heatmap.flat() : sal.heatmap;
-          modelName = sal.modelName;
+      let heatmap: number[] | undefined;
+      let heatmapGridSize: number | undefined;
+      let saliencyMode: ImagingResult["saliencyMode"] = "unavailable";
+      let modelName = base.modelName;
+
+      if (imgRef.current) {
+        const sal = await computeSaliency(imgRef.current, undefined, (d, t) =>
+          setProgress(Math.round((d / t) * 100)),
+        );
+        if (sal.available && sal.heatmap?.length) {
+          heatmap = sal.heatmap.flat();
+          heatmapGridSize = sal.gridSize ?? SALIENCY_GRID;
+          saliencyMode = "onnx-radiology";
+          modelName = `${base.modelName} + ${sal.modelName}`;
         }
-      } catch (salErr) {
-        console.warn("Saliency calculation error:", salErr);
       }
 
       const final: ImagingResult = {
         ...base,
         modelName,
-        ...(heatmap ? { heatmap } : {}),
+        saliencyMode,
+        ...(heatmap ? { heatmap, heatmapGridSize } : {}),
       };
       setResult(final);
 
@@ -266,14 +326,32 @@ function ImagingPage() {
     }
   };
 
+  const activeGridSize = useMemo(() => {
+    if (result?.heatmapGridSize) return result.heatmapGridSize;
+    if (!result?.heatmap) return SALIENCY_GRID;
+    if (Array.isArray(result.heatmap[0])) return result.heatmap.length;
+    return Math.max(1, Math.round(Math.sqrt(result.heatmap.length)));
+  }, [result]);
+
+  const imgFilterCss = [
+    invertGray ? "invert(1)" : "",
+    highContrast ? "contrast(1.35) brightness(1.04)" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <AppShell
       title="Chest X-ray Analysis"
-      subtitle="Candidate findings with an explainable in-browser saliency overlay"
+      subtitle="Pre-flight OOD/quality gate, interactive viewer & opt-in Vision review (uncalibrated prototype)"
       wide
       actions={
         dataUrl ? (
-          <Button size="sm" onClick={run} disabled={busy}>
+          <Button
+            size="sm"
+            onClick={run}
+            disabled={busy || !cloudConsent || (qcReport ? !qcReport.passed : false)}
+          >
             {busy ? (
               <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
             ) : (
@@ -289,21 +367,79 @@ function ImagingPage() {
           <CardHeader className="pb-2">
             <SectionTitle
               icon={ImageIcon}
-              title="Radiograph"
+              title="Radiograph Viewer"
               hint={fileName || "PNG or JPEG, frontal chest film"}
               right={
-                dataUrl && result?.heatmap ? (
-                  <div className="flex items-center gap-2">
-                    <Label htmlFor="ov" className="text-xs text-muted-foreground">
-                      Heatmap
-                    </Label>
-                    <Switch id="ov" checked={overlay} onCheckedChange={setOverlay} />
+                dataUrl ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))))}
+                      className="rounded-md border border-border/70 p-1 text-muted-foreground hover:text-foreground"
+                      title="Zoom out"
+                    >
+                      <ZoomOut className="h-3.5 w-3.5" />
+                    </button>
+                    <span className="font-mono text-[0.68rem] text-muted-foreground">
+                      {zoom.toFixed(1)}x
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setZoom((z) => Math.min(3, Number((z + 0.5).toFixed(1))))}
+                      className="rounded-md border border-border/70 p-1 text-muted-foreground hover:text-foreground"
+                      title="Zoom in"
+                    >
+                      <ZoomIn className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setInvertGray((v) => !v)}
+                      className={`rounded-md border px-2 py-0.5 text-[0.68rem] ${
+                        invertGray
+                          ? "border-primary/50 bg-primary/10 text-primary"
+                          : "border-border/70 text-muted-foreground"
+                      }`}
+                    >
+                      Invert
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHighContrast((v) => !v)}
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[0.68rem] ${
+                        highContrast
+                          ? "border-primary/50 bg-primary/10 text-primary"
+                          : "border-border/70 text-muted-foreground"
+                      }`}
+                    >
+                      <Contrast className="h-3 w-3" /> Contrast
+                    </button>
+                    {result?.heatmap ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setSideBySide((s) => !s)}
+                          className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[0.68rem] ${
+                            sideBySide
+                              ? "border-primary/50 bg-primary/10 text-primary"
+                              : "border-border/70 text-muted-foreground"
+                          }`}
+                        >
+                          <Columns2 className="h-3 w-3" /> Split
+                        </button>
+                        <div className="flex items-center gap-1.5">
+                          <Label htmlFor="ov" className="text-xs text-muted-foreground">
+                            Heatmap
+                          </Label>
+                          <Switch id="ov" checked={overlay} onCheckedChange={setOverlay} />
+                        </div>
+                      </>
+                    ) : null}
                   </div>
                 ) : undefined
               }
             />
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-3">
             <input
               ref={fileRef}
               type="file"
@@ -323,51 +459,148 @@ function ImagingPage() {
                 <Upload className="mb-3 h-8 w-8 text-muted-foreground" />
                 <p className="font-display text-sm font-semibold">Upload a chest X-ray</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Client-side deep learning inference with optional Cloudinary CDN asset storage.
+                  Pre-flight client OOD check runs locally before opt-in Gemini Vision review.
                 </p>
                 <p className="mt-0.5 text-[0.7rem] text-muted-foreground/80">
-                  Experimental decision-support aid. Do not upload identifiable patient PHI.
+                  Experimental research aid only. Never upload identifiable patient PHI.
                 </p>
               </button>
             ) : (
-              <div className="relative mx-auto w-fit overflow-hidden rounded-xl border border-border/60">
-                <img
-                  ref={imgRef}
-                  src={dataUrl}
-                  alt="Uploaded chest radiograph"
-                  className="max-h-[62vh]"
-                />
+              <>
                 {overlay && result?.heatmap && (
-                  <div
-                    className="pointer-events-none absolute inset-0 grid"
-                    style={{
-                      gridTemplateColumns: `repeat(${SALIENCY_GRID}, 1fr)`,
-                      gridTemplateRows: `repeat(${SALIENCY_GRID}, 1fr)`,
-                    }}
-                  >
-                    {(Array.isArray(result.heatmap[0])
-                      ? (result.heatmap as number[][]).flat()
-                      : (result.heatmap as number[])
-                    ).map((v, i) => (
-                      <div key={i} style={{ background: heatColor(v) }} />
-                    ))}
+                  <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-card/50 px-3 py-2 text-xs">
+                    <span className="font-mono text-[0.68rem] text-muted-foreground">
+                      Overlay Opacity ({Math.round(heatmapOpacity * 100)}%)
+                    </span>
+                    <div className="w-40">
+                      <Slider
+                        value={[heatmapOpacity]}
+                        min={0.1}
+                        max={0.95}
+                        step={0.05}
+                        onValueChange={(val) => setHeatmapOpacity(val[0] ?? 0.55)}
+                      />
+                    </div>
                   </div>
+                )}
+
+                <div
+                  className={`grid gap-3 ${sideBySide && result?.heatmap ? "sm:grid-cols-2" : ""}`}
+                >
+                  {sideBySide && result?.heatmap && (
+                    <div className="relative mx-auto w-fit overflow-auto rounded-xl border border-border/60">
+                      <img
+                        src={dataUrl}
+                        alt="Original chest radiograph"
+                        style={{
+                          transform: `scale(${zoom})`,
+                          transformOrigin: "center",
+                          filter: imgFilterCss || undefined,
+                        }}
+                        className="max-h-[58vh] transition-transform"
+                      />
+                    </div>
+                  )}
+
+                  <div className="relative mx-auto w-fit overflow-auto rounded-xl border border-border/60">
+                    <div
+                      className="relative w-fit transition-transform"
+                      style={{ transform: `scale(${zoom})`, transformOrigin: "center" }}
+                    >
+                      <img
+                        ref={imgRef}
+                        src={dataUrl}
+                        alt="Uploaded chest radiograph"
+                        style={{ filter: imgFilterCss || undefined }}
+                        className="max-h-[58vh]"
+                      />
+                      {overlay && result?.heatmap && (
+                        <div
+                          className="pointer-events-none absolute inset-0 grid"
+                          style={{
+                            gridTemplateColumns: `repeat(${activeGridSize}, 1fr)`,
+                            gridTemplateRows: `repeat(${activeGridSize}, 1fr)`,
+                          }}
+                        >
+                          {(Array.isArray(result.heatmap[0])
+                            ? (result.heatmap as number[][]).flat()
+                            : (result.heatmap as number[])
+                          ).map((v, i) => (
+                            <div key={i} style={{ background: heatColor(v, heatmapOpacity) }} />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {qcReport && (
+              <div
+                className={`rounded-lg border p-3 text-xs ${
+                  qcReport.passed
+                    ? "border-success/40 bg-success/5 text-foreground"
+                    : "border-destructive/50 bg-destructive/10 text-destructive"
+                }`}
+              >
+                <div className="flex flex-wrap items-center gap-2 font-medium">
+                  {qcReport.passed ? (
+                    <ShieldCheck className="h-4 w-4 text-success" />
+                  ) : (
+                    <AlertTriangle className="h-4 w-4 text-destructive" />
+                  )}
+                  <span>
+                    Pre-Flight Radiograph QC:{" "}
+                    {qcReport.passed ? "Passed OOD/Quality Check" : "Rejected (OOD / Low Quality)"}
+                  </span>
+                  <span className="ml-auto font-mono text-[0.68rem] opacity-80">
+                    {qcReport.width}x{qcReport.height} · sat{" "}
+                    {(qcReport.saturation * 100).toFixed(1)}% · range {qcReport.contrastRange}/255
+                  </span>
+                </div>
+                {qcReport.rejectionReason && (
+                  <p className="mt-1.5 text-xs">{qcReport.rejectionReason}</p>
+                )}
+                {qcReport.warnings.length > 0 && (
+                  <ul className="mt-1 list-disc pl-4 text-[0.7rem] text-warning">
+                    {qcReport.warnings.map((w) => (
+                      <li key={w}>{w}</li>
+                    ))}
+                  </ul>
                 )}
               </div>
             )}
+
+            {dataUrl && (
+              <label className="flex items-start gap-2.5 rounded-lg border border-border/70 bg-card/50 p-3 text-xs cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={cloudConsent}
+                  onChange={(e) => setCloudConsent(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-primary"
+                />
+                <span className="leading-relaxed text-muted-foreground">
+                  <strong className="text-foreground">De-identification & Cloud Consent:</strong> I
+                  confirm this radiograph contains no identifiable PHI and consent to transmit the
+                  image bytes to Google Gemini Vision API for uncalibrated research analysis.
+                </span>
+              </label>
+            )}
+
             {busy && (
-              <div className="mt-4">
+              <div className="mt-2">
                 <Progress value={progress} />
                 <p className="mt-1.5 text-center text-xs text-muted-foreground">
                   {uploadStatus ||
                     (progress > 0
-                      ? `Computing in-browser saliency… ${progress}% (first run downloads the model)`
-                      : "Medical Image Agent is reviewing the radiograph: this can take up to a minute…")}
+                      ? `Computing local ONNX worker localization… ${progress}%`
+                      : "Running Vision analysis…")}
                 </p>
               </div>
             )}
             {dataUrl && (
-              <div className="mt-3 flex justify-center gap-2">
+              <div className="mt-2 flex justify-center gap-2">
                 <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
                   Replace image
                 </Button>
@@ -464,9 +697,12 @@ function ImagingPage() {
                       {result.narrative}
                     </p>
                   )}
-                  <p className="text-[0.65rem] leading-relaxed text-muted-foreground">
-                    The heatmap shows which image regions most influence the network's response. It
-                    is a localisation aid, not a diagnosis. A radiologist must confirm all findings.
+                  <p className="rounded-md border border-border/60 bg-muted/30 p-2 text-[0.65rem] leading-relaxed text-muted-foreground">
+                    {result.heatmap
+                      ? "Any localization heatmap indicates region sensitivity only and is not proof of pathology. "
+                      : "No local radiology ONNX weights are configured (localization heatmap abstained). "}
+                    Displayed % values are uncalibrated Vision heuristics, not clinical
+                    probabilities. A radiologist must confirm all findings.
                   </p>
                 </div>
               )}

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { parseAllergies, checkAllergies } from "@/lib/medical/allergy";
+import { parseAllergies, checkAllergies, checkPatientDrugContext } from "@/lib/medical/allergy";
+import type { NormalizedDrugProfile } from "@/lib/agents/types";
 
 describe("Allergy System", () => {
   describe("parseAllergies", () => {
@@ -63,8 +64,75 @@ describe("Allergy System", () => {
       const findings = checkAllergies("Strawberries", ["Amoxicillin"]);
       expect(findings.length).toBe(1);
       expect(findings[0]?.severity).toBe("info");
+      expect(findings[0]?.coverageStatus).toBe("unknown-coverage");
       expect(findings[0]?.detail).toContain("Strawberries");
       expect(findings[0]?.detail).toContain("Confirm the agent");
+    });
+
+    it("should match brand aliases like Augmentin (penicillin) and Bactrim (sulfa)", () => {
+      const pen = checkAllergies("Penicillin", ["Augmentin"]);
+      expect(pen.some((f) => f.severity === "critical" && f.drugs.includes("augmentin"))).toBe(
+        true,
+      );
+
+      const sulfa = checkAllergies("Sulfamethoxazole", ["Bactrim"]);
+      expect(sulfa.some((f) => f.severity === "critical" && f.drugs.includes("bactrim"))).toBe(
+        true,
+      );
+    });
+
+    it("should catch glycopeptide and aromatic anticonvulsant cross-reactivity", () => {
+      const vanc = checkAllergies("Vancomycin", ["Teicoplanin"]);
+      expect(vanc[0]?.severity).toBe("critical");
+
+      const anticonv = checkAllergies("Carbamazepine", ["Lamotrigine"]);
+      expect(anticonv[0]?.severity).toBe("critical");
+      expect(anticonv[0]?.drugs).toContain("lamotrigine");
+    });
+  });
+
+  describe("checkPatientDrugContext", () => {
+    const stubProfile = (name: string): NormalizedDrugProfile => ({
+      inputName: name,
+      normalizedName: name.toLowerCase(),
+      activeIngredients: [name.toLowerCase()],
+      drugClasses: [],
+      status: "matched",
+    });
+
+    it("flags Metformin and NSAIDs in renal impairment", () => {
+      const findings = checkPatientDrugContext(
+        [stubProfile("Metformin"), stubProfile("Ibuprofen")],
+        ["Metformin", "Ibuprofen"],
+        { renalImpairment: true },
+      );
+      expect(findings.length).toBe(2);
+      expect(findings.every((f) => f.severity === "critical")).toBe(true);
+    });
+
+    it("flags Acetaminophen dose limits and NSAID avoidance in cirrhosis", () => {
+      const findings = checkPatientDrugContext(
+        [stubProfile("Paracetamol"), stubProfile("Naproxen")],
+        ["Paracetamol", "Naproxen"],
+        { rawText: "64M with decompensated cirrhosis and ascites" },
+      );
+      expect(
+        findings.some(
+          (f) => f.kind === "dosage" && f.drugs.includes("Acetaminophen / Paracetamol"),
+        ),
+      ).toBe(true);
+      expect(findings.some((f) => f.kind === "contraindication" && f.drugs.includes("NSAID"))).toBe(
+        true,
+      );
+    });
+
+    it("flags teratogenic drugs like ACEi and Warfarin in pregnancy context", () => {
+      const findings = checkPatientDrugContext(
+        [stubProfile("Lisinopril"), stubProfile("Warfarin")],
+        ["Lisinopril", "Warfarin"],
+        { pregnantOrLactating: true },
+      );
+      expect(findings.some((f) => f.kind === "pregnancy" && f.severity === "critical")).toBe(true);
     });
   });
 });

@@ -102,10 +102,11 @@ function PrivacyPage() {
             </CardHeader>
             <CardContent className="space-y-3 text-sm leading-relaxed text-muted-foreground">
               <p>
-                <strong className="text-foreground">In-Browser Deep Learning Inference:</strong>{" "}
-                Radiograph classification and occlusion heatmap saliency execute entirely inside
-                your client browser through ONNX Runtime WebAssembly without sending raw image
-                tensors to external vision APIs.
+                <strong className="text-foreground">Imaging Processing & Vision Analysis:</strong>{" "}
+                Local visual saliency heatmaps run in your browser via ONNX Runtime WebAssembly,
+                while candidate radiological findings and narrative interpretation are processed
+                server-side via the Google Gemini Vision API when you submit an image for analysis.
+                Never upload images containing burned-in patient identifiers or unmasked PHI.
               </p>
               <p>
                 <strong className="text-foreground">Cloud Storage CDN Processing:</strong> When
@@ -186,8 +187,9 @@ function PrivacyPage() {
               </li>
               <li>
                 <strong className="text-foreground">Google Generative AI (AI Studio):</strong>{" "}
-                Server-side processing for synthesis and safety guardrail auditing under enterprise
-                API terms with zero model training on customer data.
+                Server-side processing for synthesis, vision analysis, and safety auditing. Note
+                that under Google AI Studio Free Tier terms, submitted inputs may be used by Google
+                to improve its products; always use de-identified or synthetic clinical inputs.
               </li>
             </ul>
           </CardContent>

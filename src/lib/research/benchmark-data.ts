@@ -1,5 +1,6 @@
 import benchmarkResultsJson from "../../../eval/benchmark_results.json";
 import benchmarkVignettesJson from "../../../eval/benchmark_vignettes.json";
+import empiricalComponentEvalJson from "../../../eval/empirical_component_eval.json";
 
 export interface BenchmarkArchitecture {
   name: string;
@@ -80,6 +81,20 @@ export const BENCHMARK_RESULTS = benchmarkResultsJson as unknown as {
 
 export const BENCHMARK_VIGNETTES = benchmarkVignettesJson as BenchmarkVignette[];
 
+export const EMPIRICAL_COMPONENT_EVAL = empiricalComponentEvalJson as {
+  timestamp: string;
+  vignettesEvaluated: number;
+  executionMs: number;
+  kgMatchRatePct: number;
+  allergyDetectionCasesTested: number;
+  allergyDetectionPassPct: number;
+  ghostCitationsInjected: number;
+  ghostCitationsBlockedPct: number;
+  reportRoundTripPassPct: number;
+  oodAbstentionPassed: boolean;
+  promptInjectionBlockedPct: number;
+};
+
 export const LATENCY_STAGES: LatencyStage[] = [
   { stage: "1. Planner Agent (LLM JSON)", seconds: 1.4, percentage: 9.5 },
   { stage: "2. Biomedical Retrieval (PubMed / EPMC)", seconds: 2.4, percentage: 16.2 },
@@ -115,7 +130,7 @@ export const MODEL_FACTS_SPEC: ModelFactItem[] = [
   {
     dimension: "Imaging Modality",
     specification:
-      "2D Chest Radiographs (PNG/JPEG) via in-browser DenseNet-121 WASM occlusion sensitivity (zero cloud pixel transmission).",
+      "2D Chest Radiographs (PNG/JPEG): in-browser ONNX visual occlusion overlay paired with server-side Gemini Vision candidate findings (opt-in radiograph upload).",
   },
   {
     dimension: "Human Oversight",

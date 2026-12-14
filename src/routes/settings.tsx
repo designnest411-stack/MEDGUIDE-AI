@@ -16,6 +16,17 @@ import { toast } from "sonner";
 
 import { AppShell } from "@/components/app-shell";
 import { GlassCard, SectionTitle } from "@/components/medical-ui";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { CardContent, CardHeader } from "@/components/ui/card";
 import { wipeAll } from "@/lib/db";
@@ -247,32 +258,50 @@ function SettingsPage() {
                   <span className="font-medium text-foreground">Cloud Storage CDN</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Data Encryption:</span>
+                  <span className="text-muted-foreground">Transport & Storage:</span>
                   <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                    AES-256 at Rest & TLS 1.3 in Transit
+                    Cloud Firestore + TLS in Transit
                   </span>
                 </div>
               </div>
 
               <div className="pt-1">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full gap-1.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30"
-                  onClick={async () => {
-                    if (
-                      confirm(
-                        "Are you sure you want to delete ALL clinical records, patients, and saved consultations? This action cannot be undone.",
-                      )
-                    ) {
-                      await wipeAll();
-                      toast.success("All clinical records have been cleared from your account.");
-                    }
-                  }}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Clear All Saved Clinical Records
-                </Button>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full gap-1.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Clear All Saved Clinical Records
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Delete all saved clinical records?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This will permanently delete all patient profiles, saved consultations,
+                        timeline events, imaging records, reports, and local assistant threads from
+                        this account. This action cannot be undone.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        onClick={async () => {
+                          await wipeAll();
+                          toast.success(
+                            "All clinical records have been cleared from your account.",
+                          );
+                        }}
+                      >
+                        Delete Everything
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </div>
             </CardContent>
           </GlassCard>
@@ -288,9 +317,9 @@ function SettingsPage() {
             </CardHeader>
             <CardContent className="space-y-3 text-xs leading-relaxed text-muted-foreground">
               <p>
-                MEDGUIDE AI operates in strict compliance with clinical decision support (CDS)
-                regulations. De-identification protocols ensure that protected health information
-                (PHI) is processed safely.
+                MEDGUIDE AI is an academic clinical decision support (CDS) research prototype. It is
+                not HIPAA, DPDP, FDA, or CE certified. Use strictly de-identified or synthetic test
+                data and never submit real identifiable protected health information (PHI).
               </p>
               <div className="flex gap-2">
                 <Button asChild variant="outline" size="sm" className="flex-1 text-xs gap-1">

@@ -41,28 +41,28 @@ export const INDIAN_CLINICAL_COHORT: SeedPatientWithTimeline[] = [
     },
     timeline: [
       {
-        date: "Today, 06:30 AM",
+        date: "2026-12-07",
         kind: "symptom",
         title: "Acute Retrosternal Chest Pain",
         detail:
           "Sudden onset crushing central chest tightness radiating to the left arm and lower jaw, accompanied by profuse cold diaphoresis and nausea.",
       },
       {
-        date: "Today, 07:15 AM",
+        date: "2026-12-07",
         kind: "test",
         title: "12-Lead Emergency ECG",
         detail:
           "Demonstrates hyperacute T waves and 2-3mm ST segment elevation in anterior leads V1 through V4 with reciprocal ST depression in inferior leads II, III, and aVF.",
       },
       {
-        date: "Today, 07:45 AM",
+        date: "2026-12-07",
         kind: "medication",
         title: "Clopidogrel Loading (Aspirin Sparing)",
         detail:
           "Given documented severe aspirin anaphylaxis/bronchospasm, aspirin loading withheld. Loaded with Clopidogrel 600mg and Unfractionated Heparin bolus per cardiology consult.",
       },
       {
-        date: "Today, 08:00 AM",
+        date: "2026-12-07",
         kind: "outcome",
         title: "Cardiac Catheterization Lab Activation",
         detail:
@@ -88,28 +88,28 @@ export const INDIAN_CLINICAL_COHORT: SeedPatientWithTimeline[] = [
     },
     timeline: [
       {
-        date: "4 days ago",
+        date: "2026-12-03",
         kind: "symptom",
         title: "Initial Fevers & Dry Cough",
         detail:
           "Developed sudden rigors, general malaise, body ache, and low-grade pyrexia treated initially with over-the-counter paracetamol.",
       },
       {
-        date: "2 days ago",
+        date: "2026-12-05",
         kind: "symptom",
         title: "Pleuritic Pain & Purulent Sputum",
         detail:
           "Cough became productive of thick rust-colored sputum. Developed sharp right infrascapular pain worsened on deep inspiration.",
       },
       {
-        date: "Today, 09:30 AM",
+        date: "2026-12-07",
         kind: "imaging",
         title: "Chest Radiography (PA View)",
         detail:
           "Demonstrates dense alveolar consolidation with visible air bronchograms in the right lower lobe, without blunting of the costophrenic angle.",
       },
       {
-        date: "Today, 10:15 AM",
+        date: "2026-12-07",
         kind: "medication",
         title: "Non-Beta-Lactam Targeted Therapy",
         detail:
@@ -136,28 +136,28 @@ export const INDIAN_CLINICAL_COHORT: SeedPatientWithTimeline[] = [
     },
     timeline: [
       {
-        date: "3 months ago",
+        date: "2026-09-07",
         kind: "test",
         title: "Baseline Nephrology Panel",
         detail:
           "Routine outpatient renal panel recorded serum creatinine at 1.8 mg/dL with eGFR 34 mL/min/1.73m²; instructed on low sodium diet.",
       },
       {
-        date: "2 weeks ago",
+        date: "2026-11-23",
         kind: "medication",
         title: "Self-Initiated NSAID Analgesia",
         detail:
           "Started taking over-the-counter Ibuprofen 400mg three times daily for bilateral knee osteoarthritis pain.",
       },
       {
-        date: "Today, 11:00 AM",
+        date: "2026-12-07",
         kind: "test",
         title: "Acute-on-Chronic Renal Decline",
         detail:
           "Serum creatinine acutely deteriorated to 2.9 mg/dL. Prompt CDSS alert generated for hemodynamically mediated acute kidney injury.",
       },
       {
-        date: "Today, 11:30 AM",
+        date: "2026-12-07",
         kind: "note",
         title: "Pharmacovigilance Deprescribing Action",
         detail:
@@ -183,28 +183,28 @@ export const INDIAN_CLINICAL_COHORT: SeedPatientWithTimeline[] = [
     },
     timeline: [
       {
-        date: "Today, 08:00 AM",
+        date: "2026-12-07",
         kind: "symptom",
         title: "Acute Neurological Deficit Onset",
         detail:
           "Family observed sudden inability to speak and drop of coffee mug from right hand. Sudden right facial asymmetry noted.",
       },
       {
-        date: "Today, 08:50 AM",
+        date: "2026-12-07",
         kind: "imaging",
         title: "Emergency Non-Contrast Brain CT",
         detail:
           "Excluded acute intracranial hemorrhage or subdural collection. Early ischemic changes limited to left insular ribbon (ASPECTS 9).",
       },
       {
-        date: "Today, 09:20 AM",
+        date: "2026-12-07",
         kind: "test",
         title: "CT Angiography Head & Neck",
         detail:
           "Demonstrates abrupt occlusion of the left middle cerebral artery (MCA) M1 segment with adequate leptomeningeal collaterals.",
       },
       {
-        date: "Today, 09:45 AM",
+        date: "2026-12-07",
         kind: "outcome",
         title: "Endovascular Thrombectomy Candidate",
         detail:
@@ -231,28 +231,28 @@ export const INDIAN_CLINICAL_COHORT: SeedPatientWithTimeline[] = [
     },
     timeline: [
       {
-        date: "8 months ago",
+        date: "2026-04-07",
         kind: "note",
         title: "Antiviral Interruption",
         detail:
           "Patient self-discontinued daily Entecavir therapy due to medication supply issues; did not attend interval gastroenterology follow-up.",
       },
       {
-        date: "1 week ago",
+        date: "2026-11-30",
         kind: "symptom",
         title: "Progressive Jaundice & Ascites",
         detail:
           "Developed rapid abdominal enlargement, tight clothing, dark tea-colored urine, and daytime somnolence.",
       },
       {
-        date: "Today, 01:15 PM",
+        date: "2026-12-07",
         kind: "test",
         title: "Diagnostic Paracentesis",
         detail:
           "Sampled 50mL peritoneal fluid: Total nucleated cell count 180/mcL with 35% polymorphonuclear cells (PMN count 63/mcL, excluding spontaneous bacterial peritonitis). Serum-ascites albumin gradient (SAAG) = 1.6 g/dL (portal hypertension).",
       },
       {
-        date: "Today, 02:00 PM",
+        date: "2026-12-07",
         kind: "medication",
         title: "Hepatic Encephalopathy Protocol",
         detail:
@@ -279,28 +279,28 @@ export const INDIAN_CLINICAL_COHORT: SeedPatientWithTimeline[] = [
     },
     timeline: [
       {
-        date: "6 weeks ago",
+        date: "2026-10-26",
         kind: "symptom",
         title: "Photosensitive Malar Rash",
         detail:
           "Developed prominent fixed erythema over both malar eminences sparing the nasolabial folds following intense sunlight exposure.",
       },
       {
-        date: "3 weeks ago",
+        date: "2026-11-16",
         kind: "symptom",
         title: "Symmetric Inflammatory Polyarthritis",
         detail:
           "Morning stiffness lasting >90 minutes involving bilateral wrist joints, 2nd and 3rd metacarpophalangeal (MCP) joints, and proximal interphalangeal joints.",
       },
       {
-        date: "Today, 10:00 AM",
+        date: "2026-12-07",
         kind: "test",
         title: "Autoimmune Serology Confirmation",
         detail:
           "Markedly high-titer anti-dsDNA and hypocomplementemia confirm active Systemic Lupus Erythematosus flare (SLEDAI-2K score = 14).",
       },
       {
-        date: "Today, 11:00 AM",
+        date: "2026-12-07",
         kind: "outcome",
         title: "Renal Biopsy Scheduling",
         detail:

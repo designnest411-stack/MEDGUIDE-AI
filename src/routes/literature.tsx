@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { searchLiterature } from "@/lib/medical/medical.functions";
+import { getAuthHeaders } from "@/lib/auth-headers";
 import type { EvidenceSource } from "@/lib/agents/types";
 
 export const Route = createFileRoute("/literature")({
@@ -56,15 +57,19 @@ function LiteraturePage() {
   const [loading, setLoading] = useState(false);
   const [pubmed, setPubmed] = useState<EvidenceSource[]>([]);
   const [who, setWho] = useState<EvidenceSource[]>([]);
+  const [retractedFiltered, setRetractedFiltered] = useState(0);
+  const [filter, setFilter] = useState<"all" | "tier1" | "abstract">("all");
 
   const search = async (q: string) => {
     if (!q.trim()) return;
     setLoading(true);
     try {
-      const res = await run({ data: { query: q } });
+      const headers = await getAuthHeaders();
+      const res = await run({ data: { query: q }, headers });
       setPubmed(res.pubmed);
       setWho(res.who);
-      if (res.pubmed.length === 0) toast.info("No PubMed results for that query.");
+      setRetractedFiltered(res.retractedFilteredCount ?? 0);
+      if (res.pubmed.length === 0) toast.info("No PubMed or Europe PMC results for that query.");
     } catch {
       toast.error("Literature search failed. Try again.");
     } finally {
@@ -72,8 +77,21 @@ function LiteraturePage() {
     }
   };
 
+  const filteredPubmed = pubmed.filter((item) => {
+    if (filter === "tier1") return (item.level?.rank ?? 9) <= 2;
+    if (filter === "abstract") {
+      return (
+        item.textScope === "abstract" || item.textScope === "full-text-oa" || Boolean(item.abstract)
+      );
+    }
+    return true;
+  });
+
   return (
-    <AppShell title="Literature Explorer" subtitle="PubMed E-utilities and WHO guidance">
+    <AppShell
+      title="Literature Explorer"
+      subtitle="Hybrid PubMed E-utilities, Europe PMC open-access abstracts & RRF reranking"
+    >
       <GlassCard>
         <CardContent className="p-4">
           <form
@@ -86,7 +104,7 @@ function LiteraturePage() {
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search clinical literature…"
+              placeholder="Search clinical literature (abbreviations like CAP, ACS, DKA, HFrEF auto-expand)..."
             />
             <Button type="submit" disabled={loading}>
               {loading ? (
@@ -119,24 +137,56 @@ function LiteraturePage() {
           <EmptyState
             icon={Library}
             title="No results yet"
-            description="Search a clinical topic to retrieve peer-reviewed abstracts and guideline references."
+            description="Search a clinical topic to retrieve RRF-ranked peer-reviewed abstracts, open-access articles, and clinical trials."
           />
         </div>
       ) : (
         <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_320px]">
           <GlassCard>
             <CardHeader className="pb-2">
-              <SectionTitle title="PubMed results" hint={`${pubmed.length} abstracts`} />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <SectionTitle
+                  title="Retrieved Evidence"
+                  hint={`${filteredPubmed.length} of ${pubmed.length} RRF-ranked articles${
+                    retractedFiltered > 0 ? ` · ${retractedFiltered} retracted excluded` : ""
+                  }`}
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      ["all", "All"],
+                      ["tier1", "T1-T2 Studies"],
+                      ["abstract", "Full Abstract"],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setFilter(key)}
+                      className={`rounded-md border px-2.5 py-1 font-mono text-[0.68rem] transition-colors ${
+                        filter === key
+                          ? "border-primary/60 bg-primary/10 text-primary"
+                          : "border-border/60 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </CardHeader>
             <CardContent className="grid gap-2 md:grid-cols-2">
-              {pubmed.map((e) => (
+              {filteredPubmed.map((e) => (
                 <EvidenceItem key={e.id} source={e} />
               ))}
             </CardContent>
           </GlassCard>
           <GlassCard>
             <CardHeader className="pb-2">
-              <SectionTitle title="Guidelines" hint="WHO and reference guidance" />
+              <SectionTitle
+                title="External Guideline Portals"
+                hint="Search links (open external databases)"
+              />
             </CardHeader>
             <CardContent className="space-y-2">
               {who.map((e) => (

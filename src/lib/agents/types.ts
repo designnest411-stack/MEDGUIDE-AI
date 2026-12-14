@@ -32,7 +32,7 @@ export const AGENTS: AgentMeta[] = [
     id: "retrieval",
     name: "Retrieval Agent",
     short: "Retrieval",
-    description: "Pulls PubMed papers, WHO guidance and FDA safety data.",
+    description: "Pulls PubMed abstracts, Europe PMC articles, trials & FDA labels.",
   },
   {
     id: "knowledge-graph",
@@ -44,13 +44,13 @@ export const AGENTS: AgentMeta[] = [
     id: "clinical-reasoning",
     name: "Clinical Reasoning Agent",
     short: "Reasoning",
-    description: "Builds evidence-backed differentials from the collected context.",
+    description: "Builds evidence-backed differentials from retrieved abstracts.",
   },
   {
     id: "drug-intelligence",
     name: "Drug Intelligence Agent",
     short: "Drugs",
-    description: "Checks interactions, contraindications and FDA warnings.",
+    description: "Normalizes drugs via RxNorm/DailyMed and checks SPL warnings & allergies.",
   },
   {
     id: "medical-image",
@@ -62,37 +62,39 @@ export const AGENTS: AgentMeta[] = [
     id: "case-similarity",
     name: "Case Similarity Agent",
     short: "Cases",
-    description: "Finds clinically similar cases and their outcomes.",
+    description: "Matches comparable reference vignettes from local teaching library.",
   },
   {
     id: "safety",
-    name: "Safety Agent",
-    short: "Safety",
-    description: "Flags unsupported claims, contradictions and unsafe advice.",
+    name: "Verifier & Safety Agent",
+    short: "Verifier",
+    description: "Verifies citation entailment, contradictions, and safety conflicts.",
   },
   {
     id: "explainability",
-    name: "Explainability Agent",
+    name: "Explainability Builder",
     short: "Explain",
-    description: "Exposes the reasoning path and the evidence behind it.",
+    description:
+      "Deterministically derives causal trace and source attribution from verified claims.",
   },
   {
     id: "confidence",
-    name: "Confidence Agent",
+    name: "Confidence Calibrator",
     short: "Confidence",
-    description: "Rates the answer High, Medium or Low from measurable signals.",
+    description: "Rates High, Medium, Low, or Insufficient evidence from deterministic signals.",
   },
   {
     id: "research",
-    name: "Research Agent",
+    name: "Offline Research Suite",
     short: "Research",
-    description: "Benchmarks LLM, RAG, Graph RAG and Agentic Graph RAG.",
+    description:
+      "Standalone evaluation & ablation harness on /research (not run in live consults).",
   },
   {
     id: "report",
-    name: "Report Generator",
+    name: "Deterministic Report Builder",
     short: "Report",
-    description: "Assembles the professional clinical report for export.",
+    description: "Renders the Markdown/PDF clinical report directly from verified output.",
   },
 ];
 
@@ -110,6 +112,7 @@ export interface EvidenceSource {
     | "Trial"
     | "WHO"
     | "openFDA"
+    | "DailyMed"
     | "RxNorm"
     | "Guideline"
     | "Textbook"
@@ -117,9 +120,26 @@ export interface EvidenceSource {
   url?: string | undefined;
   year?: number | undefined;
   snippet?: string | undefined;
+  abstract?: string | undefined;
   authors?: string | undefined;
+  pmid?: string | undefined;
+  doi?: string | undefined;
+  pmcid?: string | undefined;
+  pubTypes?: string[] | undefined;
+  textScope?: "abstract" | "full-text-oa" | "metadata-only" | "label" | "search-portal" | undefined;
+  retracted?: boolean | undefined;
+  rrfScore?: number | undefined;
   /** Oxford-style evidence tier: 1 = systematic review / guideline, 5 = expert opinion. */
   level?: { rank: number; label: string } | undefined;
+}
+
+export interface ClinicalProvenance {
+  meshId?: string | undefined;
+  icd10?: string | undefined;
+  guidelineSource: string;
+  guidelineUrl?: string | undefined;
+  lastVerified: string;
+  status: "curated-guideline" | "retrieved-evidence" | "inferred";
 }
 
 export interface GraphNode {
@@ -133,7 +153,9 @@ export interface GraphNode {
     | "drug"
     | "contraindication"
     | "treatment"
-    | "complication";
+    | "complication"
+    | "evidence";
+  provenance?: ClinicalProvenance | undefined;
 }
 
 export interface GraphEdge {
@@ -141,6 +163,8 @@ export interface GraphEdge {
   source: string;
   target: string;
   label?: string | undefined;
+  status?: "curated-guideline" | "retrieved-evidence" | "inferred" | undefined;
+  provenance?: string | undefined;
 }
 
 export interface Differential {
@@ -152,14 +176,47 @@ export interface Differential {
   citations: string[];
   /** True when at least one citation resolves to a retrieved source. */
   grounded?: boolean | undefined;
+  /** Verified claim-to-abstract overlap status computed by V2.1 verifier. */
+  entailment?: "entailed" | "partially-entailed" | "unverified" | undefined;
 }
 
+export type DrugCoverageStatus =
+  | "documented"
+  | "potential"
+  | "none-found"
+  | "unknown-coverage"
+  | "source-unavailable";
+
 export interface DrugFinding {
-  kind: "interaction" | "contraindication" | "side-effect" | "pregnancy" | "dosage" | "warning";
+  kind:
+    | "interaction"
+    | "contraindication"
+    | "side-effect"
+    | "pregnancy"
+    | "dosage"
+    | "warning"
+    | "duplicate"
+    | "coverage";
   severity: "critical" | "major" | "moderate" | "minor" | "info";
   drugs: string[];
   detail: string;
   source?: string | undefined;
+  coverageStatus?: DrugCoverageStatus | undefined;
+  labelDate?: string | undefined;
+  url?: string | undefined;
+}
+
+export interface NormalizedDrugProfile {
+  inputName: string;
+  normalizedName: string;
+  rxcui?: string | undefined;
+  activeIngredients: string[];
+  drugClasses: string[];
+  dailyMedSetId?: string | undefined;
+  dailyMedUrl?: string | undefined;
+  openFdaUrl?: string | undefined;
+  labelDate?: string | undefined;
+  status: "matched" | "unmatched" | "source-unavailable";
 }
 
 export interface SafetyFlag {
@@ -192,10 +249,24 @@ export interface ImagingCondition {
   rationale: string;
 }
 
+export interface RadiographQcSummary {
+  passed: boolean;
+  width: number;
+  height: number;
+  saturation: number;
+  contrastRange: number;
+  warnings: string[];
+  rejectionReason?: string | undefined;
+}
+
 export interface ImagingResult {
   findings: ImagingFinding[];
   quality: { usable: boolean; note: string };
   heatmap?: (number[] | number[][]) | undefined;
+  heatmapGridSize?: number | undefined;
+  saliencyMode?: "onnx-radiology" | "unavailable" | undefined;
+  qcReport?: RadiographQcSummary | undefined;
+  consentToCloudVlm?: boolean | undefined;
   narrative?: string | undefined;
   modelName: string;
   /** Candidate disease-level interpretations derived from the findings. */
@@ -225,6 +296,17 @@ export interface AgentTrace {
   summary?: string | undefined;
   detail?: string | undefined;
   error?: string | undefined;
+}
+
+export interface PipelineMetrics {
+  pipelineMode: "v2-dag" | "v1-sequential";
+  latencyMs: number;
+  llmCallsCount: number;
+  promptTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  abstained?: boolean | undefined;
+  abstentionReason?: string | undefined;
 }
 
 export interface ConsultationResult {
@@ -258,6 +340,7 @@ export interface ConsultationResult {
   traces: AgentTrace[];
   provider?: string | undefined;
   reportMarkdown?: string | undefined;
+  metrics?: PipelineMetrics | undefined;
   createdAt: number;
 }
 

@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { query, orderBy, addDoc, updateDoc, doc, deleteDoc } from "firebase/firestore";
 import { useAuthState } from "react-firebase-hooks/auth";
 import {
+  AlertTriangle,
   Cloud,
   ExternalLink,
   FileText,
@@ -11,6 +12,7 @@ import {
   Lightbulb,
   Loader2,
   Pencil,
+  Pill,
   Play,
   Search,
   Sparkles,
@@ -697,16 +699,20 @@ function PatientPage() {
 
                         <div className="flex flex-wrap gap-1 text-[0.65rem]">
                           {p.medications && (
-                            <span className="inline-flex items-center rounded-md bg-card px-2 py-0.5 border border-border/60 text-muted-foreground">
-                              💊 <strong className="ml-1 text-foreground">Meds:</strong>&nbsp;
-                              {p.medications.length > 28
-                                ? `${p.medications.slice(0, 28)}...`
-                                : p.medications}
+                            <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 border border-border/60 text-muted-foreground">
+                              <Pill className="h-3 w-3 shrink-0 text-primary" />
+                              <strong className="text-foreground">Meds:</strong>
+                              <span>
+                                {p.medications.length > 28
+                                  ? `${p.medications.slice(0, 28)}...`
+                                  : p.medications}
+                              </span>
                             </span>
                           )}
                           {p.allergies && (
-                            <span className="inline-flex items-center rounded-md bg-red-500/10 px-2 py-0.5 border border-red-500/25 text-red-600 dark:text-red-400 font-medium">
-                              ⚠️ {p.allergies}
+                            <span className="inline-flex items-center gap-1 rounded-md bg-red-500/10 px-2 py-0.5 border border-red-500/25 text-red-600 dark:text-red-400 font-medium">
+                              <AlertTriangle className="h-3 w-3 shrink-0" />
+                              <span>{p.allergies}</span>
                             </span>
                           )}
                           {p.documents && p.documents.length > 0 && (

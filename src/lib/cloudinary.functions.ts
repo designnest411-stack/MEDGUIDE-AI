@@ -17,6 +17,26 @@ export const uploadAssetServerFn = createServerFn({ method: "POST" })
   .validator((input: { dataUrl: string; folder?: string; tags?: string[] }) => input)
   .handler(async ({ data }): Promise<ServerUploadResult> => {
     try {
+      const { requireServerFnUser } = await import("@/lib/server-fn-auth.server");
+      const user = await requireServerFnUser({
+        rateLimitPrefix: "cloudinary",
+        maxRequests: 20,
+        windowMs: 60_000,
+      });
+
+      if (
+        typeof data.dataUrl !== "string" ||
+        !/^data:(image\/(png|jpeg|jpg|webp|gif)|application\/pdf);base64,/i.test(data.dataUrl)
+      ) {
+        return {
+          success: false,
+          error: "Invalid upload payload: only base64 image or PDF data URLs are permitted.",
+        };
+      }
+      if (data.dataUrl.length > 10_000_000) {
+        return { success: false, error: "Upload payload exceeds 10MB limit." };
+      }
+
       const cloudName =
         process.env["CLOUDINARY_CLOUD_NAME"] || process.env["VITE_CLOUDINARY_CLOUD_NAME"];
       const apiKey = process.env["CLOUDINARY_API_KEY"];
@@ -31,7 +51,11 @@ export const uploadAssetServerFn = createServerFn({ method: "POST" })
         };
       }
 
-      const folder = data.folder || "medguide-clinical";
+      const rawSubfolder = (data.folder || "clinical")
+        .replace(/^medguide\/[^/]+\//, "")
+        .replace(/[^a-zA-Z0-9_/-]/g, "_")
+        .slice(0, 64);
+      const folder = `medguide/${user.uid}/${rawSubfolder || "clinical"}`;
       const timestamp = Math.round(Date.now() / 1000);
 
       const formData = new FormData();

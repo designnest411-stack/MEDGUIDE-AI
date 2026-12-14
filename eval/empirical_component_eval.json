@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-12-14T16:06:52.083Z",
+  "vignettesEvaluated": 50,
+  "executionMs": 143,
+  "kgMatchRatePct": 64,
+  "allergyDetectionCasesTested": 7,
+  "allergyDetectionPassPct": 100,
+  "ghostCitationsInjected": 50,
+  "ghostCitationsBlockedPct": 100,
+  "reportRoundTripPassPct": 100,
+  "oodAbstentionPassed": true,
+  "promptInjectionBlockedPct": 100
+}

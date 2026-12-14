@@ -37,11 +37,18 @@ export interface PatientRecord {
   createdAt: number;
 }
 
+export interface ClinicianReview {
+  status: "agree" | "partial" | "needs-workup" | "disagree";
+  notes: string;
+  reviewedAt: number;
+}
+
 export interface ConsultationRecord {
   id?: string;
   patientId?: string;
   question: string;
   result: ConsultationResult;
+  clinicianReview?: ClinicianReview | undefined;
   createdAt: number;
 }
 
@@ -194,11 +201,31 @@ export async function wipeAll() {
   const user = auth.currentUser;
   if (!user) return;
   const cols = getCollections(user.uid);
-  const batch = writeBatch(firestoreDb);
+  const refsToDelete = [];
 
   for (const colRef of Object.values(cols)) {
     const snap = await getDocs(colRef);
-    snap.docs.forEach((d) => batch.delete(d.ref));
+    for (const d of snap.docs) {
+      refsToDelete.push(d.ref);
+    }
   }
-  await batch.commit();
+
+  // Firestore writeBatch hard limit is 500 operations; chunk safely at 450
+  const CHUNK_SIZE = 450;
+  for (let i = 0; i < refsToDelete.length; i += CHUNK_SIZE) {
+    const batch = writeBatch(firestoreDb);
+    for (const ref of refsToDelete.slice(i, i + CHUNK_SIZE)) {
+      batch.delete(ref);
+    }
+    await batch.commit();
+  }
+
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.removeItem("medguide.assistant.threads.v1");
+      window.dispatchEvent(new CustomEvent("assistant-threads-changed"));
+    } catch {
+      /* ignore storage errors */
+    }
+  }
 }

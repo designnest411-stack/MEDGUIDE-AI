@@ -1,16 +1,19 @@
 # MEDGUIDE AI : Clinical Insight Engine
 
-MEDGUIDE AI is an evidence-based clinical decision support platform designed for clinicians and medical students. It combines multi-agent reasoning, medical literature retrieval (PubMed / openFDA / RxNorm), in-browser chest radiograph analysis, and a structured clinical knowledge graph into an explainable interface.
+MEDGUIDE AI is an **educational and pre-clinical research clinical decision support (CDSS) prototype** designed for medical students and healthcare researchers. It combines an adaptive multi-agent clinical DAG, hybrid biomedical literature retrieval (PubMed `efetch` + Europe PMC + ClinicalTrials.gov), medication reconciliation (RxNorm + DailyMed + openFDA), pre-flight chest radiograph quality/OOD gating, and a provenance-tagged clinical knowledge graph into a unified case workbench.
+
+> **Research Prototype Notice:** MEDGUIDE AI is NOT a clinically validated autonomous diagnostic system and is NOT HIPAA, DPDP, FDA, or CE certified. Never input real identifiable protected health information (PHI).
 
 ---
 
-## Key Features
+## Key Capabilities
 
-- **Multi-Agent Clinical Intelligence**: Orchestrates 12 specialized agents across planning, literature retrieval, graph exploration, drug cross-checking, image analysis, and report generation.
-- **Explainability & Verification**: Every conclusion is traced back to indexed papers, guidelines, or graph relationships with confidence bands.
-- **Drug Intelligence & Safety**: Detects drug-drug interactions, contraindications, and allergy cross-reactivity powered by openFDA and RxNav.
-- **Chest X-ray Saliency**: In-browser radiograph review with explainable CAM saliency heatmap overlays.
-- **Multi-Tenant Cloud Sync**: Secure per-user workspace isolation using Firebase Authentication and Cloud Firestore.
+- **Adaptive Parallel Clinical DAG**: Routes requests across parallel hybrid retrieval, pharmacovigilance, and provenance knowledge graph branches, runs Zod-validated clinical synthesis (with `thinkingConfig` and abstention on missing evidence), and audits outputs through an independent citation-entailment verifier plus deterministic explainability, confidence calibration, and report builder.
+- **Hybrid Medical Evidence Engine**: Retrieves full PubMed abstracts (`efetch.fcgi` XML) and Europe PMC open-access text (`resultType=core`), expands clinical abbreviations (e.g., CAP, ACS, DKA, HFrEF), excludes retracted records, and reranks via Reciprocal Rank Fusion (RRF) without inflating external search portal URLs.
+- **Pharmacovigilance & Medication Reconciliation**: Normalizes drugs via NIH RxNorm (`RxCUI`, active ingredients, EPC classes) and DailyMed SPLs, screens openFDA labels for boxed warnings and cross-mentioned interactions, detects duplicate active ingredients and allergy/renal/hepatic/pregnancy hazards, and explicitly reports 5-state evidence coverage (acknowledging that NLM discontinued RxNav DDI endpoints in January 2024).
+- **Radiograph QC & Interactive Viewer**: Performs client-side Pre-Flight Out-of-Distribution (OOD) & monochrome quality checks (`assessRadiographPixels`), supports optional local TorchXRayVision-scaled ONNX Web Worker localization (`VITE_CXR_ONNX_MODEL_URL`), and requires explicit PHI de-identification consent before opt-in Gemini Vision review (uncalibrated heuristic scores).
+- **Provenance Clinical Knowledge Graph**: Maps 24 curated clinical conditions with MeSH IDs, ICD-10 codes, guideline sources, verification dates, zero-score abstention (`[]` on unrelated queries), and dynamic retrieved-evidence linking.
+- **Unified Case Workbench & Security**: Consolidates patient intake, synthesis, evidence audit, drug safety, graph/case comparison, deterministic PDF/Markdown reports, and human-in-the-loop clinician attestation with Firebase Authentication, server-side RS256 token verification, sliding-window rate limits, and strict Firestore per-user rules.
 
 ---
 
@@ -81,6 +84,7 @@ cp .env.example .env
 | `VITE_FIREBASE_MESSAGING_SENDER_ID` | Firebase Messaging Sender ID                          |
 | `VITE_FIREBASE_APP_ID`              | Firebase Web App ID                                   |
 | `VITE_FIREBASE_MEASUREMENT_ID`      | Firebase Analytics Measurement ID                     |
+| `VITE_CXR_ONNX_MODEL_URL`           | Optional local/CORS-safe Chest X-Ray ONNX model URL   |
 
 ### 4. Start Development Server
 
@@ -88,7 +92,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:8080](http://localhost:8080) in your browser.
 
 ---
 
@@ -124,8 +128,11 @@ service cloud.firestore {
 
 ## Available Scripts
 
-- `npm run dev` : Starts the local Vite development server
+- `npm run dev` : Starts the local Vite development server (port 8080)
 - `npm run build` : Builds the production bundle
 - `npm run preview` : Locally previews the production build
+- `npm run test` : Runs the Vitest unit and security test suite
 - `npm run lint` : Runs ESLint code quality checks
 - `npm run format` : Formats all files with Prettier
+- `npm run eval` : Runs the evaluation harness + deterministic 50-vignette verification (`eval/evaluate_benchmark.ts`)
+- `npm run eval:live` : Runs optional live end-to-end DAG evaluation against configured Gemini & biomedical APIs (`--limit=5`)

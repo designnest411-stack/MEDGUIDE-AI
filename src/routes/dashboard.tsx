@@ -94,12 +94,14 @@ function Dashboard() {
   const isStatsLoading =
     consultationsLoading || patientsLoading || reportsLoading || imagingLoading;
 
-  const evidenceCount = consultations.reduce((n, c) => n + (c.result?.evidence?.length ?? 0), 0);
+  const evidenceCount = new Set(
+    consultations.flatMap((c) => (c.result?.evidence ?? []).map((e) => e.id)),
+  ).size;
 
   const stats = [
     { label: "Consultations", value: consultations.length, icon: Stethoscope, to: "/consultation" },
     { label: "Patients", value: patients.length, icon: UserRound, to: "/patient" },
-    { label: "Evidence sources", value: evidenceCount, icon: Library, to: "/literature" },
+    { label: "Unique sources", value: evidenceCount, icon: Library, to: "/literature" },
     { label: "Imaging studies", value: imaging.length, icon: ImageIcon, to: "/imaging" },
     { label: "Reports", value: reports.length, icon: FileText, to: "/reports" },
   ] as const;
@@ -114,75 +116,21 @@ function Dashboard() {
       title="Dashboard"
       subtitle="Activity and intelligence overview across your clinical workspace"
       actions={
-        <Button asChild size="sm">
-          <Link to="/consultation">
-            New consultation <ArrowRight className="ml-1.5 h-4 w-4" />
-          </Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button asChild size="sm" variant="outline">
+            <Link to="/drugs">Drug safety</Link>
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <Link to="/imaging">Radiograph QC</Link>
+          </Button>
+          <Button asChild size="sm">
+            <Link to="/consultation">
+              New consultation <ArrowRight className="ml-1.5 h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
       }
     >
-      {/* Clinical Quick Actions Launcher */}
-      <div className="mb-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Link
-          to="/consultation"
-          className="group relative overflow-hidden flex items-center gap-3 rounded-2xl border border-primary/35 bg-primary/[0.08] p-3.5 shadow-xs backdrop-blur-md transition-all duration-200 ease-out hover:-translate-y-[1.5px] hover:bg-primary/[0.14] hover:border-primary/50 hover:shadow-md active:scale-[0.97] before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/50 dark:before:via-primary/40 before:to-transparent"
-        >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm transition-transform duration-200 group-hover:scale-105">
-            <Stethoscope className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
-              New Consultation
-            </p>
-            <p className="text-[0.68rem] text-muted-foreground truncate">Differential reasoning</p>
-          </div>
-        </Link>
-
-        <Link
-          to="/patient"
-          className="group relative overflow-hidden flex items-center gap-3 rounded-2xl border border-border/80 dark:border-white/[0.12] bg-card/85 dark:bg-card/75 p-3.5 shadow-xs backdrop-blur-md transition-all duration-200 ease-out hover:-translate-y-[1.5px] hover:bg-card hover:border-emerald-500/50 hover:shadow-md active:scale-[0.97] before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/50 dark:before:via-white/20 before:to-transparent"
-        >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 shadow-xs transition-transform duration-200 group-hover:scale-105">
-            <UserRound className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
-              Patient Intake
-            </p>
-            <p className="text-[0.68rem] text-muted-foreground truncate">Vitals, labs & photos</p>
-          </div>
-        </Link>
-
-        <Link
-          to="/imaging"
-          className="group relative overflow-hidden flex items-center gap-3 rounded-2xl border border-border/80 dark:border-white/[0.12] bg-card/85 dark:bg-card/75 p-3.5 shadow-xs backdrop-blur-md transition-all duration-200 ease-out hover:-translate-y-[1.5px] hover:bg-card hover:border-teal-500/50 hover:shadow-md active:scale-[0.97] before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/50 dark:before:via-white/20 before:to-transparent"
-        >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-400 border border-teal-500/25 shadow-xs transition-transform duration-200 group-hover:scale-105">
-            <ImageIcon className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
-              Chest Radiograph
-            </p>
-            <p className="text-[0.68rem] text-muted-foreground truncate">CAM deep learning</p>
-          </div>
-        </Link>
-
-        <Link
-          to="/drugs"
-          className="group relative overflow-hidden flex items-center gap-3 rounded-2xl border border-border/80 dark:border-white/[0.12] bg-card/85 dark:bg-card/75 p-3.5 shadow-xs backdrop-blur-md transition-all duration-200 ease-out hover:-translate-y-[1.5px] hover:bg-card hover:border-amber-500/50 hover:shadow-md active:scale-[0.97] before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/50 dark:before:via-white/20 before:to-transparent"
-        >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 shadow-xs transition-transform duration-200 group-hover:scale-105">
-            <Pill className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
-              Drug Safety
-            </p>
-            <p className="text-[0.68rem] text-muted-foreground truncate">Allergies & warnings</p>
-          </div>
-        </Link>
-      </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {isStatsLoading
           ? Array.from({ length: 5 }).map((_, i) => (

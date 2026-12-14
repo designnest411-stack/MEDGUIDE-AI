@@ -69,11 +69,11 @@ const PHASE_COLORS: Record<
     text: "text-emerald-600 dark:text-emerald-400",
   },
   reasoning: {
-    ring: "#8b5cf6", // Neural Violet
-    fill: "rgba(139, 92, 246, 0.12)",
-    border: "rgba(139, 92, 246, 0.4)",
-    glow: "rgba(139, 92, 246, 0.35)",
-    text: "text-violet-600 dark:text-violet-400",
+    ring: "#0284c7", // Clinical Sky Blue
+    fill: "rgba(2, 132, 199, 0.12)",
+    border: "rgba(2, 132, 199, 0.4)",
+    glow: "rgba(2, 132, 199, 0.35)",
+    text: "text-sky-600 dark:text-sky-400",
   },
   verification: {
     ring: "#f59e0b", // Warm Amber
@@ -154,7 +154,9 @@ export function CircularAgentFlow({
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-border/50 pb-4">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
-            <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
+            <span
+              className={`h-2 w-2 rounded-sm ${isRunning ? "bg-emerald-500 animate-pulse" : "bg-emerald-500/70"}`}
+            />
             <h3 className="font-display text-base font-bold text-foreground">
               Consensus Orbit Architecture
             </h3>
@@ -162,7 +164,7 @@ export function CircularAgentFlow({
               variant="outline"
               className="text-[0.62rem] font-mono border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10"
             >
-              12 Synchronized Agents
+              Adaptive DAG Topology
             </Badge>
           </div>
           <p className="text-xs text-muted-foreground">
@@ -182,7 +184,9 @@ export function CircularAgentFlow({
           >
             {isAutoCycle ? (
               <>
-                <span className="flex h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping" />
+                <span
+                  className={`flex h-1.5 w-1.5 rounded-sm bg-emerald-500 ${isRunning ? "animate-pulse" : ""}`}
+                />
                 <Pause className="h-3 w-3 text-muted-foreground" />
                 <span>Live Orbit</span>
               </>
@@ -197,13 +201,13 @@ export function CircularAgentFlow({
           {/* Phase Legend Pills */}
           <div className="hidden sm:flex items-center gap-1.5 text-[0.65rem] font-mono">
             <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Intake
+              <span className="h-1.5 w-1.5 rounded-sm bg-emerald-500" /> Intake
             </span>
-            <span className="inline-flex items-center gap-1 rounded-md bg-violet-500/10 px-2 py-0.5 text-violet-600 dark:text-violet-400 border border-violet-500/25">
-              <span className="h-1.5 w-1.5 rounded-full bg-violet-500" /> Reasoning
+            <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/10 px-2 py-0.5 text-sky-600 dark:text-sky-400 border border-sky-500/25">
+              <span className="h-1.5 w-1.5 rounded-sm bg-sky-500" /> Reasoning
             </span>
             <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 text-amber-600 dark:text-amber-400 border border-amber-500/25">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" /> Verification
+              <span className="h-1.5 w-1.5 rounded-sm bg-amber-500" /> Verification
             </span>
           </div>
         </div>
@@ -223,8 +227,8 @@ export function CircularAgentFlow({
               <feComposite in="SourceGraphic" in2="blur" operator="over" />
             </filter>
 
-            {/* Violet Reasoning Glow Filter */}
-            <filter id="violet-glow" x="-30%" y="-30%" width="160%" height="160%">
+            {/* Sky Reasoning Glow Filter */}
+            <filter id="sky-glow" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="7" result="blur" />
               <feComposite in="SourceGraphic" in2="blur" operator="over" />
             </filter>
@@ -232,7 +236,7 @@ export function CircularAgentFlow({
             {/* Flow Path Gradient */}
             <linearGradient id="orbital-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#10b981" stopOpacity="0.8" />
-              <stop offset="45%" stopColor="#8b5cf6" stopOpacity="0.8" />
+              <stop offset="45%" stopColor="#0284c7" stopOpacity="0.8" />
               <stop offset="85%" stopColor="#f59e0b" stopOpacity="0.8" />
               <stop offset="100%" stopColor="#10b981" stopOpacity="0.8" />
             </linearGradient>
@@ -240,7 +244,7 @@ export function CircularAgentFlow({
             {/* Radial Core Gradient */}
             <radialGradient id="core-radial" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stopColor="rgba(16, 185, 129, 0.22)" />
-              <stop offset="65%" stopColor="rgba(139, 92, 246, 0.08)" />
+              <stop offset="65%" stopColor="rgba(2, 132, 199, 0.08)" />
               <stop offset="100%" stopColor="transparent" />
             </radialGradient>
           </defs>
@@ -543,7 +547,7 @@ export function CircularAgentFlow({
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
               {currentSummary?.summary ||
-                "All 12 autonomous agents are synchronized in a continuous multi-agent consensus RAG loop. Click any agent station to inspect its biomedical engine and full runtime payload."}
+                "Live consultations execute an adaptive parallel DAG (11 pipeline stages; Offline Research runs standalone on /research). Click any station to inspect its telemetry."}
             </p>
           </div>
 

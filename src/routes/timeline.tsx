@@ -106,8 +106,8 @@ const kinds: Array<{
     value: "imaging",
     label: "Imaging & Radiology",
     icon: ImageIcon,
-    badgeCls: "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30",
-    dotCls: "border-violet-500/50 text-violet-600 dark:text-violet-400 bg-violet-500/10",
+    badgeCls: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30",
+    dotCls: "border-cyan-500/50 text-cyan-600 dark:text-cyan-400 bg-cyan-500/10",
   },
   {
     value: "outcome",
@@ -366,7 +366,7 @@ function TimelinePage() {
                   type="button"
                   onClick={() => setKindFilter("all")}
                   className={cn(
-                    "rounded-full border px-2.5 py-1 text-xs font-medium transition-all",
+                    "rounded-md border px-2.5 py-1 text-xs font-medium transition-all",
                     kindFilter === "all"
                       ? "border-primary bg-primary text-primary-foreground shadow-xs"
                       : "border-border/60 bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -384,7 +384,7 @@ function TimelinePage() {
                       type="button"
                       onClick={() => setKindFilter(active ? "all" : k.value)}
                       className={cn(
-                        "rounded-full border px-2.5 py-1 text-xs font-medium capitalize transition-all",
+                        "rounded-md border px-2.5 py-1 text-xs font-medium capitalize transition-all",
                         active
                           ? "border-primary bg-primary text-primary-foreground shadow-xs"
                           : "border-border/60 bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground",

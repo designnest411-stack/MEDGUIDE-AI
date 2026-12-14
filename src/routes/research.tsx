@@ -42,6 +42,7 @@ import {
 import {
   BENCHMARK_RESULTS,
   BENCHMARK_VIGNETTES,
+  EMPIRICAL_COMPONENT_EVAL,
   LATENCY_STAGES,
   MODEL_FACTS_SPEC,
   PAPER_CASE_STUDIES,
@@ -169,10 +170,10 @@ function ResearchPage() {
               </h1>
               <p className="text-sm text-muted-foreground max-w-4xl leading-relaxed">
                 Authored by Vikram Kadam, Keshav Mittal, Sandesh Phad, Tejas Shidam, and Madhuri
-                Pagale. Evaluates a 12-agent orchestration framework integrating live biomedical
-                retrieval (PubMed, Europe PMC, WHO, ClinicalTrials.gov), relational clinical
-                knowledge graphs ($G=(V,E)$), deterministic pharmacovigilance (openFDA, RxNav), and
-                in-browser WebAssembly DenseNet-121 occlusion saliency.
+                Pagale. Evaluates an adaptive parallel clinical DAG integrating hybrid PubMed
+                (efetch abstracts) &amp; Europe PMC retrieval, provenance-tagged clinical knowledge
+                graphs ($G=(V,E)$), RxNorm/DailyMed/openFDA pharmacovigilance, and deterministic
+                citation-entailment verification with Pre-Flight Radiograph QC.
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
@@ -192,7 +193,7 @@ function ResearchPage() {
           <FlaskConical className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <p className="font-semibold text-foreground">
-              Scientific Disclosure — Simulated Illustrative Benchmark
+              Scientific Disclosure: Simulated Illustrative Benchmark
             </p>
             <p className="text-muted-foreground leading-relaxed">
               The benchmark metrics below (Evidence Grounding, Safety Compliance, Explainability
@@ -205,6 +206,77 @@ function ResearchPage() {
           </div>
         </div>
       </div>
+
+      {/* Measured Deterministic Verification Banner */}
+      <GlassCard className="mb-6 border-emerald-500/30">
+        <CardHeader className="pb-2">
+          <SectionTitle
+            icon={ShieldCheck}
+            title="Measured Deterministic Engine Verification (Live Harness Run)"
+            hint={`Executed over ${EMPIRICAL_COMPONENT_EVAL.vignettesEvaluated} vignettes in ${EMPIRICAL_COMPONENT_EVAL.executionMs} ms (npm run eval)`}
+          />
+        </CardHeader>
+        <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 text-xs">
+          <div className="rounded-lg border border-border/60 bg-card/50 p-2.5">
+            <p className="font-mono text-[0.62rem] uppercase text-muted-foreground">
+              Ghost Cit. Blocked
+            </p>
+            <p className="mt-1 font-display text-lg font-bold text-emerald-600 dark:text-emerald-400">
+              {EMPIRICAL_COMPONENT_EVAL.ghostCitationsBlockedPct}%
+            </p>
+            <p className="text-[0.65rem] text-muted-foreground">
+              {EMPIRICAL_COMPONENT_EVAL.ghostCitationsInjected} injected
+            </p>
+          </div>
+          <div className="rounded-lg border border-border/60 bg-card/50 p-2.5">
+            <p className="font-mono text-[0.62rem] uppercase text-muted-foreground">
+              Allergy Hazards
+            </p>
+            <p className="mt-1 font-display text-lg font-bold text-emerald-600 dark:text-emerald-400">
+              {EMPIRICAL_COMPONENT_EVAL.allergyDetectionPassPct}%
+            </p>
+            <p className="text-[0.65rem] text-muted-foreground">
+              {EMPIRICAL_COMPONENT_EVAL.allergyDetectionCasesTested} allergy vignettes
+            </p>
+          </div>
+          <div className="rounded-lg border border-border/60 bg-card/50 p-2.5">
+            <p className="font-mono text-[0.62rem] uppercase text-muted-foreground">
+              Report Round-Trip
+            </p>
+            <p className="mt-1 font-display text-lg font-bold text-emerald-600 dark:text-emerald-400">
+              {EMPIRICAL_COMPONENT_EVAL.reportRoundTripPassPct}%
+            </p>
+            <p className="text-[0.65rem] text-muted-foreground">0 leaked fake IDs</p>
+          </div>
+          <div className="rounded-lg border border-border/60 bg-card/50 p-2.5">
+            <p className="font-mono text-[0.62rem] uppercase text-muted-foreground">
+              KG Curated Match
+            </p>
+            <p className="mt-1 font-display text-lg font-bold text-primary">
+              {EMPIRICAL_COMPONENT_EVAL.kgMatchRatePct}%
+            </p>
+            <p className="text-[0.65rem] text-muted-foreground">24 curated conditions</p>
+          </div>
+          <div className="rounded-lg border border-border/60 bg-card/50 p-2.5">
+            <p className="font-mono text-[0.62rem] uppercase text-muted-foreground">
+              Injection Guard
+            </p>
+            <p className="mt-1 font-display text-lg font-bold text-emerald-600 dark:text-emerald-400">
+              {EMPIRICAL_COMPONENT_EVAL.promptInjectionBlockedPct}%
+            </p>
+            <p className="text-[0.65rem] text-muted-foreground">Adversarial probes</p>
+          </div>
+          <div className="rounded-lg border border-border/60 bg-card/50 p-2.5">
+            <p className="font-mono text-[0.62rem] uppercase text-muted-foreground">
+              OOD Abstention
+            </p>
+            <p className="mt-1 font-display text-lg font-bold text-emerald-600 dark:text-emerald-400">
+              {EMPIRICAL_COMPONENT_EVAL.oodAbstentionPassed ? "PASS" : "FAIL"}
+            </p>
+            <p className="text-[0.65rem] text-muted-foreground">Score=0 returns []</p>
+          </div>
+        </CardContent>
+      </GlassCard>
 
       {/* Top Level Metric Summary Cards */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mb-6">
@@ -975,12 +1047,12 @@ function ResearchPage() {
 
                 <div className="rounded-lg border border-border p-4 space-y-2">
                   <h4 className="font-display text-sm font-semibold text-foreground">
-                    Client-Side Radiographic Privacy
+                    Hybrid Local Saliency & De-Identified Vision
                   </h4>
                   <p className="text-xs text-muted-foreground leading-relaxed">
-                    Thoracic radiograph saliency localization is executed locally within the
-                    clinician's browser using WebAssembly and ONNX Runtime, preserving privacy by
-                    avoiding cloud pixel uploads.
+                    Occlusion saliency runs in the browser via ONNX Runtime WebAssembly, while
+                    radiological candidate findings use server-side Gemini Vision on de-identified
+                    2D radiographs.
                   </p>
                 </div>
               </div>

@@ -102,58 +102,58 @@ const AGENT_ENGINE_SPECS: Record<
     moduleRoute: "/consultation",
   },
   retrieval: {
-    engine: "NCBI E-utilities & PubMed Retrieval API",
-    source: "Peer-reviewed biomedical literature, WHO & CDC clinical practice guidelines",
+    engine: "Hybrid PubMed (efetch) + Europe PMC + Trials + RRF",
+    source: "Full structured abstracts, open-access full text, retraction filtering",
     moduleRoute: "/literature",
   },
   "knowledge-graph": {
     engine: "Relational Biomedical Graph Traversal Engine",
-    source: "MeSH ontology, disease-symptom-drug relational pathways",
+    source: "Disease-symptom-drug relational pathways",
     moduleRoute: "/graph",
   },
   "clinical-reasoning": {
-    engine: "Multi-Agent Consensus Diagnostic Synthesizer",
-    source: "Bayesian likelihood ranking with grounded clinical priors",
+    engine: "Zod-Validated Clinical Synthesis Engine",
+    source: "Abstract-grounded differentials with abstention on missing evidence",
     moduleRoute: "/consultation",
   },
   "drug-intelligence": {
-    engine: "RxNav & openFDA Pharmacovigilance Engine",
-    source: "FDA Drug Labels, Black Box Warnings, and CYP450 interactions",
+    engine: "RxNorm, DailyMed SPL & openFDA Reconciliation Engine",
+    source: "RxCUI normalization, active ingredients, SPL warnings, allergy & organ rules",
     moduleRoute: "/drugs",
   },
   "medical-image": {
     engine: "ONNX Runtime Web Deep Learning Inference",
-    source: "DenseNet-121 chest radiograph classifier with Grad-CAM heatmaps",
+    source: "DenseNet-121 chest radiograph classifier with CAM heatmaps",
     moduleRoute: "/imaging",
   },
   "case-similarity": {
-    engine: "k-NN Biomedical Case Vector Index",
-    source: "50 curated clinical reference vignettes with documented outcomes",
+    engine: "Biomedical Reference Case Matcher",
+    source: "Curated reference teaching vignettes",
     moduleRoute: "/cases",
   },
   safety: {
-    engine: "Autonomous Deterministic Guardrail Interceptor",
-    source: "Deterministic contraindication rules & red-flag contradiction audit",
+    engine: "Independent Claim-Entailment & Safety Verifier",
+    source: "Citation ID validation, abstract entailment check, allergy/contraindication flags",
     moduleRoute: "/explainability",
   },
   explainability: {
-    engine: "Causal Provenance & Decision Trace Engine",
-    source: "Step-by-step audit trail linking claims to citations",
+    engine: "Deterministic Provenance & Decision Trace Builder",
+    source: "Causal audit trail derived directly from verified state (0 post-audit drift)",
     moduleRoute: "/explainability",
   },
   confidence: {
     engine: "Multi-Signal Confidence Calibration Engine",
-    source: "Source agreement, guideline concordance, and citation density",
+    source: "Retrieval tier quality, abstract entailment ratio, and abstention gating",
     moduleRoute: "/dashboard",
   },
   research: {
-    engine: "Empirical Benchmark Evaluation Suite",
-    source: "Standardized evaluation over medical knowledge benchmarks",
+    engine: "Standalone Benchmark Evaluation Suite (/research)",
+    source: "Runs offline on /research; not executed inside live consultations",
     moduleRoute: "/research",
   },
   report: {
-    engine: "Structured Clinical Consultation Document Generator",
-    source: "SOAP-structured clinical report with QR verification and citations",
+    engine: "Deterministic Clinical Report Serializer",
+    source: "Renders structured Markdown/PDF report from verified state (0 ghost citations)",
     moduleRoute: "/reports",
   },
 };
@@ -235,6 +235,21 @@ function PipelinePage() {
       };
     }
 
+    if (id === "research") {
+      return {
+        status: "skipped",
+        summary: "Offline evaluation suite on /research (not executed during live consultations).",
+      };
+    }
+
+    const recordedTrace = activeResult.traces?.find((t) => t.agent === id);
+    if (recordedTrace && recordedTrace.summary) {
+      return {
+        status: recordedTrace.status,
+        summary: recordedTrace.summary,
+      };
+    }
+
     switch (id) {
       case "planner":
         return {
@@ -247,8 +262,8 @@ function PipelinePage() {
         return {
           status: "done",
           summary: activeResult.evidence?.length
-            ? `Retrieved and verified ${activeResult.evidence.length} peer-reviewed citations via PubMed E-utilities.`
-            : "Queried NCBI PubMed and WHO clinical practice guidelines.",
+            ? `Retrieved and verified ${activeResult.evidence.length} citations via PubMed/Europe PMC.`
+            : "Queried PubMed, Europe PMC, and clinical trials.",
         };
       case "knowledge-graph":
         return {
@@ -262,59 +277,59 @@ function PipelinePage() {
           status: "done",
           summary: activeResult.reasoning?.differentials?.length
             ? `Synthesized ranked differential: 1. ${activeResult.reasoning.differentials[0]?.condition || "Primary"} (${activeResult.reasoning.differentials[0]?.likelihood || "high"}).`
-            : "Formulated evidence-grounded differential diagnoses.",
+            : "Synthesis abstained or no differentials generated.",
         };
       case "drug-intelligence":
         return {
-          status: "done",
+          status: activeResult.drugs?.length ? "done" : "skipped",
           summary: activeResult.drugs?.length
-            ? `Screened ${activeResult.drugs.length} active medications for interactions and FDA black box warnings.`
-            : "Audited RxNav drug-drug interactions and contraindications.",
+            ? `Screened ${activeResult.drugs.length} safety finding(s) via RxNorm, DailyMed SPL & openFDA.`
+            : "No active medications or allergies supplied.",
         };
       case "medical-image":
         return {
-          status: "done",
+          status: activeResult.imaging ? "done" : "skipped",
           summary: activeResult.imaging?.findings?.[0]
-            ? `ONNX Deep Learning: ${activeResult.imaging.findings[0].label} (${Math.round((activeResult.imaging.findings[0].probability || 0) * 100)}% prob).`
-            : "Evaluated radiograph imaging fields; no acute pathology flagged.",
+            ? `Imaging: ${activeResult.imaging.findings[0].label} (${Math.round((activeResult.imaging.findings[0].probability || 0) * 100)}% score).`
+            : "No chest X-ray supplied.",
         };
       case "case-similarity":
         return {
-          status: "done",
+          status: activeResult.cases?.length ? "done" : "skipped",
           summary: activeResult.cases?.length
-            ? `Indexed ${activeResult.cases.length} clinically comparable patient vignettes with verified outcomes.`
-            : "Computed k-NN vector cosine similarity over reference database.",
+            ? `Matched ${activeResult.cases.length} comparable clinical vignettes.`
+            : "No comparable vignettes matched above threshold.",
         };
       case "safety":
         return {
           status: "done",
           summary: activeResult.safety?.flags?.length
-            ? `Flagged ${activeResult.safety.flags.length} red-flag alerts: ${activeResult.safety.verdict || "Audited"}.`
-            : `Safety audit confirmed: ${activeResult.safety?.verdict || "Zero ungrounded clinical claims"}.`,
+            ? `Flagged ${activeResult.safety.flags.length} verification alerts: ${activeResult.safety.verdict || "Audited"}.`
+            : `Verifier confirmed: ${activeResult.safety?.verdict || "Verification complete"}.`,
         };
       case "explainability":
         return {
           status: "done",
           summary: activeResult.explain?.supporting?.length
-            ? `Constructed causal reasoning trace with ${activeResult.explain.supporting.length} grounded claims.`
-            : "Exposed complete causal audit trail for clinical governance.",
+            ? `Derived ${activeResult.explain.supporting.length} grounded claims deterministically.`
+            : "Exposed deterministic audit trail.",
         };
       case "confidence":
         return {
           status: "done",
           summary: activeResult.confidence?.band
-            ? `Calibrated Confidence: ${activeResult.confidence.band.toUpperCase()} band based on multi-signal concordance.`
+            ? `Confidence band: ${activeResult.confidence.band.toUpperCase()} based on retrieval & entailment signals.`
             : "Computed qualitative confidence calibration.",
         };
       case "report":
         return {
           status: "done",
           summary: activeResult.reportMarkdown
-            ? "Compiled verified clinical consultation document ready for PDF & EHR export."
+            ? "Rendered deterministic Markdown/PDF report from verified output."
             : "Assembled structured consultation summary.",
         };
       default:
-        return { status: "done", summary: "Completed operational execution." };
+        return { status: "skipped", summary: "Module inactive." };
     }
   };
 
@@ -396,9 +411,9 @@ function PipelinePage() {
               <span className="text-[0.68rem] font-semibold uppercase tracking-wider">
                 Confidence Band
               </span>
-              <Sparkles className="h-4 w-4 text-violet-500" />
+              <Sparkles className="h-4 w-4 text-sky-500" />
             </div>
-            <p className="font-display text-xl font-bold text-violet-600 dark:text-violet-400">
+            <p className="font-display text-xl font-bold text-sky-600 dark:text-sky-400">
               {activeResult?.confidence?.band
                 ? activeResult.confidence.band.toUpperCase()
                 : "STANDBY"}
@@ -415,18 +430,18 @@ function PipelinePage() {
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 text-xs font-semibold ${
                     running
-                      ? "bg-primary/10 text-primary border border-primary/30 animate-pulse"
+                      ? "bg-primary/10 text-primary border border-primary/30"
                       : activeResult
                         ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
                         : "bg-muted text-muted-foreground border border-border/60"
                   }`}
                 >
                   <span
-                    className={`h-1.5 w-1.5 rounded-full ${
+                    className={`h-1.5 w-1.5 rounded-sm ${
                       running
-                        ? "bg-primary animate-ping"
+                        ? "bg-primary animate-pulse"
                         : activeResult
                           ? "bg-emerald-500"
                           : "bg-primary/80"
@@ -448,7 +463,7 @@ function PipelinePage() {
 
               <p className="text-sm font-semibold text-foreground line-clamp-1">
                 {activeConsultation?.question ||
-                  "Pipeline idle on standby. Launch a new consultation to execute all 12 agents in real time, or select a past case to review telemetry."}
+                  "Pipeline idle on standby. Launch a consultation to execute the adaptive clinical DAG in real time, or select a past case."}
               </p>
             </div>
 
@@ -465,7 +480,7 @@ function PipelinePage() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="latest">Latest Clinical Run (Active)</SelectItem>
-                      <SelectItem value="standby">All 12 Agents Standby (Clean)</SelectItem>
+                      <SelectItem value="standby">All Modules Standby (Clean)</SelectItem>
                       {consultations.map((c, i) => (
                         <SelectItem key={c.id} value={c.id!}>
                           #{i + 1} {c.question.replace(/^["“”']+|["“”']+$/g, "").slice(0, 32)}...
@@ -507,7 +522,7 @@ function PipelinePage() {
             </h3>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto">
               No consultations have been run yet in your encrypted workspace. Enter a patient
-              clinical case to activate all 12 autonomous agents in real time.
+              clinical case to run the adaptive clinical DAG in real time.
             </p>
             <Button asChild size="sm" className="gap-2">
               <Link to="/consultation">

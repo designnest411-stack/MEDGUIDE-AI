@@ -1,10 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { checkRateLimit } from "@/lib/rate-limit.server";
+import { verifyAuthToken } from "@/lib/auth.server";
 
 export const Route = createFileRoute("/api/models")({
   server: {
     handlers: {
-      GET: async () => {
+      GET: async ({ request }) => {
+        const auth = await verifyAuthToken(request);
+        if (!auth.authenticated || !auth.user) {
+          return new Response(
+            JSON.stringify({ success: false, error: auth.error ?? "Authentication required." }),
+            { status: 401, headers: { "Content-Type": "application/json" } },
+          );
+        }
+
         try {
           const { getFreeTierPoolMetrics } = await import("@/lib/ai/llm.server");
           const metrics = getFreeTierPoolMetrics();
@@ -22,9 +31,17 @@ export const Route = createFileRoute("/api/models")({
         }
       },
       POST: async ({ request }) => {
-        const rateLimit = checkRateLimit(request, "models-probe", {
+        const auth = await verifyAuthToken(request);
+        if (!auth.authenticated || !auth.user) {
+          return new Response(
+            JSON.stringify({ success: false, error: auth.error ?? "Authentication required." }),
+            { status: 401, headers: { "Content-Type": "application/json" } },
+          );
+        }
+
+        const rateLimit = checkRateLimit(request, `models-probe:${auth.user.uid}`, {
           windowMs: 60_000,
-          maxRequests: 20,
+          maxRequests: 10,
         });
         if (!rateLimit.success && rateLimit.response) {
           return rateLimit.response;
@@ -35,6 +52,10 @@ export const Route = createFileRoute("/api/models")({
             tier?: "workhorse" | "reasoning" | "volume";
             testPrompt?: string;
           };
+          const safePrompt =
+            typeof body.testPrompt === "string" && body.testPrompt.trim()
+              ? body.testPrompt.trim().slice(0, 300)
+              : "Confirm AI Engine operational status and response latency.";
 
           const { callLlm, getFreeTierPoolMetrics } = await import("@/lib/ai/llm.server");
           const t0 = Date.now();
@@ -45,8 +66,7 @@ export const Route = createFileRoute("/api/models")({
             messages: [
               {
                 role: "user",
-                content:
-                  body.testPrompt || "Confirm AI Engine operational status and response latency.",
+                content: safePrompt,
               },
             ],
             maxTokens: 100,

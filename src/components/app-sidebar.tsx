@@ -13,7 +13,6 @@ import {
   Pill,
   ScanEye,
   Settings as SettingsIcon,
-  Sparkles,
   Stethoscope,
   Timer,
   UserRound,
@@ -37,24 +36,24 @@ import { ThemeToggle } from "@/components/theme-toggle";
 
 const clinical = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-  { title: "AI Consultation", url: "/consultation", icon: Stethoscope },
-  { title: "Patient Workspace", url: "/patient", icon: UserRound },
-  { title: "Agent Pipeline", url: "/pipeline", icon: Activity },
-  { title: "Clinical Timeline", url: "/timeline", icon: Timer },
+  { title: "Case Workbench", url: "/consultation", icon: Stethoscope },
+  { title: "Patients", url: "/patient", icon: UserRound },
+  { title: "Timeline", url: "/timeline", icon: Timer },
 ];
 
 const intelligence = [
-  { title: "Literature", url: "/literature", icon: Library },
-  { title: "Drug Intelligence", url: "/drugs", icon: Pill },
-  { title: "Chest X-ray", url: "/imaging", icon: ImageIcon },
+  { title: "Literature Search", url: "/literature", icon: Library },
+  { title: "Drug Reconciliation", url: "/drugs", icon: Pill },
+  { title: "Chest Radiograph", url: "/imaging", icon: ImageIcon },
   { title: "Knowledge Graph", url: "/graph", icon: GitBranch },
-  { title: "Case Similarity", url: "/cases", icon: Microscope },
+  { title: "Reference Cases", url: "/cases", icon: Microscope },
 ];
 
 const insight = [
-  { title: "Explainability", url: "/explainability", icon: ScanEye },
-  { title: "Research", url: "/research", icon: FlaskConical },
+  { title: "Agent Telemetry", url: "/pipeline", icon: Activity },
+  { title: "Audit Trail", url: "/explainability", icon: ScanEye },
   { title: "Report Center", url: "/reports", icon: FileText },
+  { title: "Research Eval", url: "/research", icon: FlaskConical },
   { title: "Ask MedGuide", url: "/assistant", icon: MessageSquareText },
   { title: "Settings", url: "/settings", icon: SettingsIcon },
 ];
@@ -141,9 +140,8 @@ export function AppSidebar() {
           onClick={handleLinkClick}
           className="group flex items-center gap-2.5 px-1 py-1 rounded-xl transition-all hover:bg-sidebar-accent/50"
         >
-          <div className="relative flex aspect-square size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500/20 via-primary/20 to-primary/10 border border-primary/30 shadow-sm transition-transform duration-300 group-hover:scale-105">
+          <div className="flex aspect-square size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500/20 via-primary/20 to-primary/10 border border-primary/30 shadow-sm">
             <Brain className="size-5 text-primary" />
-            <Sparkles className="absolute -top-1 -right-1 size-3 text-cyan-400 animate-pulse" />
           </div>
 
           {!collapsed && (
@@ -169,9 +167,9 @@ export function AppSidebar() {
 
       {/* Navigation Content with Generous Bottom Padding so Settings is never cut off */}
       <SidebarContent className="px-2 py-3 pb-8 space-y-2 overflow-y-auto">
-        {group("Clinical", clinical)}
-        {group("Intelligence", intelligence)}
-        {group("Insight", insight)}
+        {group("Clinical Care", clinical)}
+        {group("Evidence & Imaging", intelligence)}
+        {group("Audit & Settings", insight)}
       </SidebarContent>
 
       {/* Clean Status Footer with Theme Switcher and Engine Indicator */}
@@ -179,18 +177,15 @@ export function AppSidebar() {
         <ThemeToggle collapsed={collapsed} />
         {collapsed ? (
           <div className="flex items-center justify-center py-1">
-            <span
-              className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"
-              title="Clinical Engine Online"
-            />
+            <span className="h-2 w-2 rounded-sm bg-emerald-500" title="Clinical Engine Ready" />
           </div>
         ) : (
           <div className="flex items-center justify-between text-[0.68rem] text-muted-foreground px-1 py-0.5">
             <div className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="font-medium text-foreground/80">Clinical Engine Online</span>
+              <span className="h-2 w-2 rounded-sm bg-emerald-500" />
+              <span className="font-medium text-foreground/80">Clinical Engine Ready</span>
             </div>
-            <span className="font-mono text-[0.62rem] text-muted-foreground/70">v2.5</span>
+            <span className="font-mono text-[0.62rem] text-muted-foreground/70">V3.0</span>
           </div>
         )}
       </SidebarFooter>

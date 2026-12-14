@@ -5,6 +5,7 @@ import {
   scoreExplainabilityRubric,
   computeMeanAndSD,
   computePairedTTest,
+  runDeterministicComponentEval,
   type BenchmarkVignette,
 } from "../eval/evaluate_benchmark";
 
@@ -73,5 +74,15 @@ describe("Benchmark Evaluation & Explainability Rubric", () => {
       expect(v.referenceDifferentials.length).toBeGreaterThanOrEqual(1);
       expect(v.expectedCitations.length).toBeGreaterThanOrEqual(1);
     }
+  });
+
+  it("executes deterministic component evaluation over all 50 vignettes with 100% safety/ghost-citation blocking", () => {
+    const summary = runDeterministicComponentEval();
+    expect(summary.vignettesEvaluated).toBe(50);
+    expect(summary.ghostCitationsBlockedPct).toBe(100);
+    expect(summary.reportRoundTripPassPct).toBe(100);
+    expect(summary.allergyDetectionPassPct).toBe(100);
+    expect(summary.oodAbstentionPassed).toBe(true);
+    expect(summary.promptInjectionBlockedPct).toBe(100);
   });
 });

@@ -1,4 +1,4 @@
-import type { GraphEdge, GraphNode } from "@/lib/agents/types";
+import type { ClinicalProvenance, EvidenceSource, GraphEdge, GraphNode } from "@/lib/agents/types";
 
 /**
  * Seeded clinical knowledge graph.
@@ -6,7 +6,7 @@ import type { GraphEdge, GraphNode } from "@/lib/agents/types";
  * -> treatments -> complications.
  */
 
-interface DiseaseSpec {
+export interface DiseaseSpec {
   id: string;
   label: string;
   symptoms: string[];
@@ -902,6 +902,211 @@ export const DISEASES: DiseaseSpec[] = [
   },
 ];
 
+export const DISEASE_PROVENANCE: Record<string, ClinicalProvenance> = {
+  "community-acquired-pneumonia": {
+    meshId: "D011014",
+    icd10: "J18.9",
+    guidelineSource: "ATS / IDSA Community-Acquired Pneumonia Clinical Practice Guideline (2019)",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/31573350/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "acute-coronary-syndrome": {
+    meshId: "D054058",
+    icd10: "I24.9",
+    guidelineSource: "ESC Guidelines for the Management of Acute Coronary Syndromes (2023)",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/37622654/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "heart-failure-with-reduced-ef": {
+    meshId: "D006333",
+    icd10: "I50.2",
+    guidelineSource: "ESC / AHA/ACC/HFSA Heart Failure Management Guidelines",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/34447992/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "atrial-fibrillation": {
+    meshId: "D001281",
+    icd10: "I48.91",
+    guidelineSource: "ACC/AHA/ACCP/HRS & ESC Atrial Fibrillation Guidelines",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/38033089/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "aortic-dissection": {
+    meshId: "D000784",
+    icd10: "I71.0",
+    guidelineSource: "ACC/AHA Guideline for the Diagnosis and Management of Aortic Disease (2022)",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/36322642/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "infective-endocarditis": {
+    meshId: "D004697",
+    icd10: "I33.0",
+    guidelineSource: "ESC Guidelines for the Management of Endocarditis (2023)",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/37622656/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "pulmonary-embolism": {
+    meshId: "D011655",
+    icd10: "I26.99",
+    guidelineSource: "ESC / ERS Acute Pulmonary Embolism Guidelines (2019)",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/31473594/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "asthma-exacerbation": {
+    meshId: "D001249",
+    icd10: "J45.901",
+    guidelineSource: "GINA Global Strategy for Asthma Management and Prevention",
+    guidelineUrl: "https://ginasthma.org/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "copd-exacerbation": {
+    meshId: "D029424",
+    icd10: "J44.1",
+    guidelineSource: "GOLD Global Strategy for Prevention, Diagnosis and Management of COPD",
+    guidelineUrl: "https://goldcopd.org/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "tension-pneumothorax": {
+    meshId: "D011030",
+    icd10: "J93.0",
+    guidelineSource: "BTS Guideline for Pleural Disease (2023) & ATLS Thoracic Trauma Protocol",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/37553157/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "type-2-diabetes": {
+    meshId: "D003924",
+    icd10: "E11.9",
+    guidelineSource: "ADA Standards of Care in Diabetes",
+    guidelineUrl: "https://diabetesjournals.org/care",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "diabetic-ketoacidosis": {
+    meshId: "D016883",
+    icd10: "E10.1",
+    guidelineSource: "JBDS-IP & ADA Consensus Report on Hyperglycemic Crises",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/38907693/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "hyperosmolar-hyperglycemic-state": {
+    meshId: "D006944",
+    icd10: "E11.0",
+    guidelineSource: "ADA / JBDS-IP Hyperglycemic Crises in Adult Patients",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/38907693/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "acute-ischemic-stroke": {
+    meshId: "D002544",
+    icd10: "I63.9",
+    guidelineSource: "AHA/ASA Early Management of Patients With Acute Ischemic Stroke",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/31662037/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "subarachnoid-hemorrhage": {
+    meshId: "D013345",
+    icd10: "I60.9",
+    guidelineSource: "AHA/ASA Guideline for the Management of Aneurysmal SAH (2023)",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/37212182/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "bacterial-meningitis": {
+    meshId: "D016920",
+    icd10: "G00.9",
+    guidelineSource: "ESCMID / NICE Bacterial Meningitis and Meningococcal Sepsis Guidelines",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/27062097/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "acute-pancreatitis": {
+    meshId: "D010195",
+    icd10: "K85.9",
+    guidelineSource: "ACG / IAP/APA Guideline for Management of Acute Pancreatitis",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/38857462/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "upper-gi-bleeding": {
+    meshId: "D006471",
+    icd10: "K92.2",
+    guidelineSource: "ACG / ESGE Non-Variceal & Variceal Upper GI Bleeding Guidelines",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/33929377/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "decompensated-cirrhosis": {
+    meshId: "D008103",
+    icd10: "K74.60",
+    guidelineSource: "EASL / AASLD Clinical Practice Guidelines for Decompensated Cirrhosis",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/29653741/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "acute-kidney-injury": {
+    meshId: "D058186",
+    icd10: "N17.9",
+    guidelineSource: "KDIGO Clinical Practice Guideline for Acute Kidney Injury",
+    guidelineUrl: "https://kdigo.org/guidelines/acute-kidney-injury/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "chronic-kidney-disease": {
+    meshId: "D051436",
+    icd10: "N18.9",
+    guidelineSource: "KDIGO Clinical Practice Guideline for CKD Evaluation and Management (2024)",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/38490803/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "acute-appendicitis": {
+    meshId: "D001064",
+    icd10: "K35.80",
+    guidelineSource: "WSES Jerusalem Guidelines for Diagnosis and Treatment of Acute Appendicitis",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/32295644/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "septic-shock": {
+    meshId: "D012772",
+    icd10: "R65.21",
+    guidelineSource: "Surviving Sepsis Campaign International Guidelines (2021)",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/34599691/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+  "systemic-lupus-erythematosus": {
+    meshId: "D008180",
+    icd10: "M32.9",
+    guidelineSource: "EULAR Recommendations for the Management of SLE (2023)",
+    guidelineUrl: "https://pubmed.ncbi.nlm.nih.gov/37827694/",
+    lastVerified: "2026-12-07",
+    status: "curated-guideline",
+  },
+};
+
+export function getDiseaseProvenance(diseaseId: string): ClinicalProvenance {
+  return (
+    DISEASE_PROVENANCE[diseaseId] ?? {
+      guidelineSource: "Curated internal clinical teaching ontology",
+      lastVerified: "2026-12-07",
+      status: "curated-guideline",
+    }
+  );
+}
+
 const TYPE_OF: Record<string, GraphNode["type"]> = {
   symptoms: "symptom",
   risks: "risk",
@@ -923,43 +1128,143 @@ export function buildGraph(
   /** Cap branches per relation type so the canvas stays readable. */
   maxPerRelation = Infinity,
 ): { nodes: GraphNode[]; edges: GraphEdge[] } {
+  if (diseaseIds && diseaseIds.length === 0) {
+    return { nodes: [], edges: [] };
+  }
   const list = diseaseIds?.length ? DISEASES.filter((d) => diseaseIds.includes(d.id)) : DISEASES;
   const nodes = new Map<string, GraphNode>();
   const edges: GraphEdge[] = [];
 
   for (const d of list) {
-    nodes.set(d.id, { id: d.id, label: d.label, type: "disease" });
+    const prov = getDiseaseProvenance(d.id);
+    nodes.set(d.id, {
+      id: d.id,
+      label: d.label,
+      type: "disease",
+      provenance: prov,
+    });
     for (const key of Object.keys(TYPE_OF) as (keyof typeof TYPE_OF)[]) {
       const values = (d[key as keyof DiseaseSpec] as string[]).slice(0, maxPerRelation);
       for (const v of values) {
         const id = `${TYPE_OF[key]}:${slug(v)}`;
-        if (!nodes.has(id)) nodes.set(id, { id, label: v, type: TYPE_OF[key]! });
-        edges.push({ id: `${d.id}->${id}`, source: d.id, target: id, label: key });
+        if (!nodes.has(id)) {
+          nodes.set(id, {
+            id,
+            label: v,
+            type: TYPE_OF[key]!,
+            provenance: prov,
+          });
+        }
+        edges.push({
+          id: `${d.id}->${id}`,
+          source: d.id,
+          target: id,
+          label: key,
+          status: prov.status,
+          provenance: prov.guidelineSource,
+        });
       }
     }
   }
   return { nodes: [...nodes.values()], edges };
 }
 
-/** Naive keyword match of free text against the disease library. */
+/**
+ * Links retrieved PubMed/Europe PMC/FDA evidence sources onto matching disease
+ * nodes so the knowledge graph distinguishes curated guidelines from live retrieved citations.
+ */
+export function linkEvidenceToGraph(
+  graph: { nodes: GraphNode[]; edges: GraphEdge[] },
+  matchedDiseases: DiseaseSpec[],
+  evidence: EvidenceSource[],
+  maxLinksPerDisease = 2,
+): { nodes: GraphNode[]; edges: GraphEdge[] } {
+  if (!matchedDiseases.length || !evidence.length) return graph;
+
+  const nodesMap = new Map(graph.nodes.map((n) => [n.id, n]));
+  const edges = [...graph.edges];
+  const existingEdgeIds = new Set(edges.map((e) => e.id));
+
+  for (const disease of matchedDiseases) {
+    const labelWords = disease.label
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length > 3);
+
+    const matchingEvidence = evidence
+      .filter((ev) => {
+        const hay = `${ev.title} ${ev.abstract ?? ev.snippet ?? ""}`.toLowerCase();
+        return labelWords.some((w) => hay.includes(w));
+      })
+      .slice(0, maxLinksPerDisease);
+
+    for (const ev of matchingEvidence) {
+      const evNodeId = `evidence:${ev.id}`;
+      if (!nodesMap.has(evNodeId)) {
+        nodesMap.set(evNodeId, {
+          id: evNodeId,
+          label: `${ev.id}: ${ev.title.slice(0, 48)}${ev.title.length > 48 ? "..." : ""}`,
+          type: "evidence",
+          provenance: {
+            guidelineSource: `${ev.source}${ev.year ? ` (${ev.year})` : ""} · ${ev.title}`,
+            guidelineUrl: ev.url,
+            lastVerified: ev.year ? `${ev.year}` : "Live retrieval",
+            status: "retrieved-evidence",
+          },
+        });
+      }
+      const edgeId = `${disease.id}->${evNodeId}`;
+      if (!existingEdgeIds.has(edgeId)) {
+        existingEdgeIds.add(edgeId);
+        edges.push({
+          id: edgeId,
+          source: disease.id,
+          target: evNodeId,
+          label: "supporting evidence",
+          status: "retrieved-evidence",
+          provenance: `${ev.source} [${ev.id}]`,
+        });
+      }
+    }
+  }
+
+  return { nodes: [...nodesMap.values()], edges };
+}
+
+/**
+ * Word-boundary clinical keyword matcher against the curated disease library.
+ * Explicitly abstains (`[]`) when score is 0 rather than returning irrelevant diseases.
+ */
 export function matchDiseases(text: string, limit = 3): DiseaseSpec[] {
   const t = text.toLowerCase();
+  if (!t.trim()) return [];
+
   const scored = DISEASES.map((d) => {
-    const terms = [d.label, ...d.symptoms, ...d.risks, ...d.drugs, ...d.complications];
-    const score = terms.reduce((acc, term) => {
+    let score = 0;
+    const labelWords = d.label
+      .toLowerCase()
+      .split(/[^a-z]+/)
+      .filter((w) => w.length > 4);
+    for (const w of labelWords) {
+      if (new RegExp(`\\b${w}\\b`, "i").test(t)) score += 3;
+    }
+
+    const terms = [...d.symptoms, ...d.risks, ...d.labs, ...d.drugs, ...d.complications];
+    for (const term of terms) {
       const words = term
         .toLowerCase()
         .split(/[^a-z]+/)
         .filter((w) => w.length > 4);
-      return acc + words.filter((w) => t.includes(w)).length;
-    }, 0);
+      for (const w of words) {
+        if (new RegExp(`\\b${w}\\b`, "i").test(t)) score += 1;
+      }
+    }
     return { d, score };
   })
     .filter((s) => s.score > 0)
     .sort((a, b) => b.score - a.score);
-  return (scored.length ? scored : DISEASES.map((d) => ({ d, score: 0 })))
-    .slice(0, limit)
-    .map((s) => s.d);
+
+  return scored.slice(0, limit).map((s) => s.d);
 }
 
 export const NODE_COLORS: Record<GraphNode["type"], string> = {
@@ -971,4 +1276,5 @@ export const NODE_COLORS: Record<GraphNode["type"], string> = {
   contraindication: "var(--color-destructive)",
   treatment: "var(--color-success)",
   complication: "var(--color-chart-5)",
+  evidence: "var(--color-primary)",
 };
