@@ -6,7 +6,6 @@ import { consultRunStore } from "@/lib/consult-run-store";
 
 /**
  * Floating indicator shown while a consultation is streaming.
- * The run lives in a module-level store, so navigating away never stops it.
  */
 export function ConsultRunIndicator() {
   const state = useSyncExternalStore(
@@ -23,15 +22,13 @@ export function ConsultRunIndicator() {
   return (
     <Link
       to="/consultation"
-      className="fixed bottom-24 right-4 sm:bottom-24 sm:right-6 z-50 flex max-w-[14rem] sm:max-w-[15rem] items-center gap-2 rounded-lg border border-primary/40 bg-card/95 px-3 py-1.5 sm:px-3.5 sm:py-2 shadow-lg backdrop-blur transition-colors hover:border-primary active:scale-95 touch-manipulation"
+      className="fixed bottom-4 right-4 z-40 flex max-w-[15rem] items-center gap-2.5 rounded-xl border border-primary/35 bg-card px-3.5 py-2.5 shadow-lg transition-[border-color,transform] hover:border-primary active:scale-[0.98] sm:right-6"
     >
-      <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-primary" />
+      <Loader2 className="size-4 shrink-0 animate-spin text-primary" />
       <span className="min-w-0">
-        <span className="block font-mono text-[0.58rem] sm:text-[0.6rem] uppercase tracking-[0.16em] text-primary">
-          Agents running
-        </span>
-        <span className="block truncate text-[0.65rem] sm:text-[0.68rem] text-muted-foreground">
-          {active ? active[0].replace(/-/g, " ") : "streaming…"}
+        <span className="block text-xs font-semibold text-foreground">Consultation running</span>
+        <span className="block truncate text-[11px] capitalize text-muted-foreground">
+          {active ? active[0].replace(/-/g, " ") : "Streaming agents…"}
         </span>
       </span>
     </Link>

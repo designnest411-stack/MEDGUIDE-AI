@@ -5,12 +5,18 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * MEDGUIDE AI Design System
- * Apple-grade precision clinical aesthetic: translucent materials,
- * optical vibrancy, specular reflections, responsive spring physics,
- * and harmonious contrast across both light and dark themes.
- */
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/dm-sans.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Serif";
+  src: url("/fonts/source-serif-4.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
@@ -20,11 +26,10 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 14px);
   --radius-4xl: calc(var(--radius) + 20px);
-  --font-sans:
-    "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
-  --font-display:
-    "Space Grotesk", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-atlas: "Source Serif", Georgia, "Times New Roman", serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -56,6 +61,7 @@
   --color-evidence: var(--evidence);
   --color-glass: var(--glass);
   --color-glass-border: var(--glass-border);
+  --color-surface-subtle: var(--surface-subtle);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -72,176 +78,144 @@
 }
 
 :root {
-  --radius: 0.75rem;
-
-  /* Custom Easing Curves from Emil's Design Engineering & Apple WWDC */
+  --radius: 0.625rem;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
 
-  /* Clinical Porcelain & Surgical Emerald Light Theme */
-  --background: #f8fafc;
-  --foreground: #091715;
+  /* Swiss-Nordic Clinical Atelier: Porcelain, Deep Botanical Teal & Obsidian Ink */
+  --background: #f5f7f6;
+  --foreground: #11181c;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --surface-subtle: #edf1ef;
 
-  --card: rgba(255, 255, 255, 0.94);
-  --card-foreground: #091715;
-
-  --popover: rgba(255, 255, 255, 0.98);
-  --popover-foreground: #091715;
-
-  --primary: #059669; /* Rich Surgical Emerald */
+  --primary: #0d6e68;
   --primary-foreground: #ffffff;
+  --secondary: #e5f1ef;
+  --secondary-foreground: #0b534e;
+  --muted: #edf1ef;
+  --muted-foreground: #506066;
+  --accent: #e7f0ee;
+  --accent-foreground: #0d544f;
 
-  --secondary: rgba(240, 253, 244, 0.92);
-  --secondary-foreground: #064e3b;
-
-  --muted: rgba(241, 245, 249, 0.85);
-  --muted-foreground: #475569;
-
-  --accent: rgba(209, 250, 229, 0.8);
-  --accent-foreground: #065f46;
-
-  --destructive: #e11d48;
+  --destructive: #be1e3d;
   --destructive-foreground: #ffffff;
-
-  --success: #059669;
+  --success: #14784d;
   --success-foreground: #ffffff;
-
-  --warning: #d97706;
+  --warning: #a85507;
   --warning-foreground: #ffffff;
-
-  --info: #0284c7; /* Clinical Cyan */
+  --info: #0c6291;
   --info-foreground: #ffffff;
 
-  --agent: #0284c7; /* Clinical Telemetry Blue */
-  --agent-foreground: #ffffff;
+  --agent: var(--primary);
+  --agent-foreground: var(--primary-foreground);
+  --evidence: #14784d;
+  --glass: var(--card);
+  --glass-border: var(--border);
 
-  --evidence: #059669;
+  --border: #dfe6e3;
+  --input: #c8d3cf;
+  --ring: #0d6e68;
 
-  --glass: rgba(255, 255, 255, 0.88);
-  --glass-border: rgba(15, 23, 42, 0.08);
+  --chart-1: #0d6e68;
+  --chart-2: #0c6291;
+  --chart-3: #3b8b85;
+  --chart-4: #c46a14;
+  --chart-5: #be1e3d;
 
-  --border: rgba(15, 23, 42, 0.09);
-  --input: rgba(15, 23, 42, 0.11);
-  --ring: #059669;
-
-  --chart-1: #059669;
-  --chart-2: #0284c7;
-  --chart-3: #0d9488;
-  --chart-4: #d97706;
-  --chart-5: #e11d48;
-
-  --sidebar: rgba(252, 254, 253, 0.96);
-  --sidebar-foreground: #091715;
-  --sidebar-primary: #059669;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgba(240, 253, 244, 0.95);
-  --sidebar-accent-foreground: #064e3b;
-  --sidebar-border: rgba(15, 23, 42, 0.08);
-  --sidebar-ring: #059669;
+  --sidebar: #f0f4f2;
+  --sidebar-foreground: #3c4c52;
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: #e1ecea;
+  --sidebar-accent-foreground: #0a524d;
+  --sidebar-border: #dce4e1;
+  --sidebar-ring: var(--primary);
 }
 
 .dark {
-  /* Apple Pro Obsidian & Radiant Clinical Emerald Dark */
-  --background: #080d16;
-  --foreground: #f8fafc;
+  color-scheme: dark;
+  /* Calibrated Radiology Darkroom: Deep Obsidian Slate & Surgical Teal */
+  --background: #0a0f11;
+  --foreground: #edf2f1;
+  --card: #11181b;
+  --card-foreground: var(--foreground);
+  --popover: #141d21;
+  --popover-foreground: var(--foreground);
+  --surface-subtle: #172125;
 
-  --card: rgba(15, 23, 42, 0.88);
-  --card-foreground: #f8fafc;
+  --primary: #34c6ba;
+  --primary-foreground: #06211f;
+  --secondary: #152b2a;
+  --secondary-foreground: #8be2da;
+  --muted: #182327;
+  --muted-foreground: #8fa3a8;
+  --accent: #182c2c;
+  --accent-foreground: #8be2da;
 
-  --popover: rgba(13, 20, 36, 0.98);
-  --popover-foreground: #f8fafc;
+  --destructive: #f47287;
+  --destructive-foreground: #330812;
+  --success: #4dd49b;
+  --success-foreground: #062619;
+  --warning: #f5b759;
+  --warning-foreground: #2e1803;
+  --info: #60bcf0;
+  --info-foreground: #062030;
 
-  --primary: #10b981; /* Luminous Surgical Emerald */
-  --primary-foreground: #021a10;
+  --evidence: #4dd49b;
+  --border: #212e33;
+  --input: #314248;
+  --ring: #34c6ba;
 
-  --secondary: rgba(16, 185, 129, 0.14);
-  --secondary-foreground: #6ee7b7;
+  --chart-1: #34c6ba;
+  --chart-2: #60bcf0;
+  --chart-3: #4dd49b;
+  --chart-4: #f5b759;
+  --chart-5: #f47287;
 
-  --muted: rgba(30, 41, 59, 0.75);
-  --muted-foreground: #94a3b8;
-
-  --accent: rgba(14, 165, 233, 0.16);
-  --accent-foreground: #38bdf8;
-
-  --destructive: #f43f5e;
-  --destructive-foreground: #ffffff;
-
-  --success: #10b981;
-  --success-foreground: #021a10;
-
-  --warning: #f59e0b;
-  --warning-foreground: #ffffff;
-
-  --info: #0ea5e9; /* Radiant Medical Cyan */
-  --info-foreground: #ffffff;
-
-  --agent: #38bdf8; /* Clinical Telemetry Blue */
-  --agent-foreground: #ffffff;
-
-  --evidence: #10b981;
-
-  --glass: rgba(15, 23, 42, 0.85);
-  --glass-border: rgba(255, 255, 255, 0.12);
-
-  --border: rgba(255, 255, 255, 0.1);
-  --input: rgba(255, 255, 255, 0.12);
-  --ring: #10b981;
-
-  --chart-1: #10b981;
-  --chart-2: #0ea5e9;
-  --chart-3: #14b8a6;
-  --chart-4: #f59e0b;
-  --chart-5: #f43f5e;
-
-  --sidebar: rgba(10, 15, 26, 0.96);
-  --sidebar-foreground: #f8fafc;
-  --sidebar-primary: #10b981;
-  --sidebar-primary-foreground: #021a10;
-  --sidebar-accent: rgba(16, 185, 129, 0.14);
-  --sidebar-accent-foreground: #6ee7b7;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
-  --sidebar-ring: #10b981;
-}
-
-.dark body {
-  background-color: #080d16;
-  color: var(--color-foreground);
-  background-image:
-    radial-gradient(ellipse 90% 60% at 50% -25%, rgba(16, 185, 129, 0.14), transparent 70%),
-    radial-gradient(ellipse 70% 45% at 90% 85%, rgba(139, 92, 246, 0.08), transparent 60%),
-    radial-gradient(ellipse 60% 40% at 10% 40%, rgba(14, 165, 233, 0.07), transparent 50%),
-    linear-gradient(180deg, #080d16 0%, #0c1424 50%, #080d16 100%);
+  --sidebar: #0d1316;
+  --sidebar-foreground: #9fb2b7;
+  --sidebar-primary: #34c6ba;
+  --sidebar-primary-foreground: #06211f;
+  --sidebar-accent: #162929;
+  --sidebar-accent-foreground: #8be2da;
+  --sidebar-border: #1d292e;
+  --sidebar-ring: #34c6ba;
 }
 
 @layer base {
   * {
-    border-color: var(--color-border);
+    border-color: var(--border);
     -webkit-tap-highlight-color: transparent;
   }
-
   html {
-    scroll-behavior: smooth;
     text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
     -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 4.5rem;
   }
-
   body {
-    background-color: #f8fafc;
-    color: var(--color-foreground);
-    font-family: var(--font-sans);
-    background-image:
-      radial-gradient(ellipse 90% 55% at 50% -20%, rgba(5, 150, 105, 0.06), transparent 70%),
-      radial-gradient(ellipse 70% 45% at 85% 80%, rgba(14, 165, 233, 0.04), transparent 60%),
-      linear-gradient(180deg, #f8fafc 0%, #f1f5f9 50%, #f8fafc 100%);
-    background-attachment: fixed;
     min-height: 100vh;
-    overflow-x: hidden;
-    -webkit-overflow-scrolling: touch;
+    font-family: var(--font-sans);
+    background: var(--background);
+    color: var(--foreground);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
-
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select,
+  summary {
+    cursor: pointer;
+  }
   button,
   a,
   input,
@@ -249,172 +223,130 @@
   textarea {
     touch-action: manipulation;
   }
-
-  /* Instant tactile feedback on button press (Emil Kowalski & Apple WWDC) */
-  button:active:not(:disabled),
-  [role="button"]:active:not([aria-disabled="true"]) {
-    transform: scale(0.97);
-    transition: transform 120ms var(--ease-out);
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
-
-  /* High-contrast precision form inputs in light theme */
-  input:not([type="checkbox"]):not([type="radio"]),
+  input,
   textarea,
   select {
-    background-color: rgba(255, 255, 255, 0.9);
-    border-color: rgba(15, 23, 42, 0.12);
+    accent-color: var(--primary);
+  }
+  a,
+  button {
     transition:
-      border-color 150ms var(--ease-out),
-      box-shadow 150ms var(--ease-out),
-      background-color 150ms var(--ease-out);
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 150ms var(--ease-out);
   }
-
-  input:not([type="checkbox"]):not([type="radio"]):focus,
-  textarea:focus,
-  select:focus {
-    background-color: #ffffff;
-    border-color: #059669;
-    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+  button:active:not(:disabled, :focus-visible) {
+    transform: scale(0.98);
   }
-
-  /* Luminous high-contrast precision form inputs in dark theme */
-  .dark input:not([type="checkbox"]):not([type="radio"]),
-  .dark textarea,
-  .dark select {
-    background-color: rgba(13, 20, 36, 0.75);
-    border-color: rgba(255, 255, 255, 0.12);
-    transition:
-      border-color 150ms var(--ease-out),
-      box-shadow 150ms var(--ease-out),
-      background-color 150ms var(--ease-out);
-  }
-
-  .dark input:not([type="checkbox"]):not([type="radio"]):focus,
-  .dark textarea:focus,
-  .dark select:focus {
-    background-color: rgba(15, 23, 42, 0.95);
-    border-color: #10b981;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
-  }
-
-  h1,
-  h2,
-  h3,
-  h4 {
-    font-family: var(--font-display);
-    letter-spacing: -0.022em;
-    line-height: 1.2;
+  footer a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 }
 
-@layer utilities {
-  .bg-card,
-  .bg-sidebar,
-  .bg-secondary {
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
 
-@utility glass {
-  background-color: var(--glass);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(12px) saturate(130%);
-  -webkit-backdrop-filter: blur(12px) saturate(130%);
+/* Anatomical monograph plates blend seamlessly onto porcelain light and obsidian dark */
+.engraving {
+  mix-blend-mode: multiply;
+}
+.dark .engraving {
+  filter: invert(1) hue-rotate(180deg) contrast(1.06) brightness(0.96);
+  mix-blend-mode: screen;
 }
 
-@utility glass-strong {
-  background-color: rgba(255, 255, 255, 0.95);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
+/* Editorial gateway layout */
+.gateway {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+}
+.gateway::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 56% 64% at 76% 48%,
+      color-mix(in srgb, var(--primary) 8%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 40% 50% at 15% 85%,
+      color-mix(in srgb, var(--primary) 4%, transparent),
+      transparent 70%
+    );
 }
 
-.dark .glass-strong {
-  background-color: rgba(15, 23, 42, 0.94);
-  border-color: rgba(255, 255, 255, 0.12);
+.public-nav {
+  min-height: 76px;
 }
 
-@utility text-gradient {
-  background-image: linear-gradient(110deg, #059669 0%, #0d9488 55%, #0284c7 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
+/* Workspace ergonomics */
+.workspace :where(main, .page-intro) > * {
+  min-width: 0;
+}
+.page-intro > div {
+  flex-wrap: wrap;
+  max-width: 100%;
 }
 
-@utility grid-noise {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 40px 40px;
+/* Floating Assistant Dialog anchored cleanly to right edge */
+.assistant-panel[role="dialog"] {
+  left: auto;
+  right: 1rem;
+  top: 1rem;
+  transform: none;
+  width: min(490px, calc(100% - 2rem));
+  height: min(820px, calc(100dvh - 2rem));
+  border-radius: 0.875rem;
 }
 
-@keyframes pulse-ring {
-  0% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+@media (max-width: 640px) {
+  .workspace :where(input:not([type="checkbox"], [type="radio"]), textarea) {
+    font-size: 1rem;
   }
-  70% {
-    box-shadow: 0 0 0 9px rgba(16, 185, 129, 0);
+  .page-intro > p {
+    flex-basis: 100%;
   }
-  100% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
-  }
-}
-
-@keyframes float-slow {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
+  .assistant-panel[role="dialog"] {
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
   }
 }
 
-@keyframes ai-orb-glow {
-  0%,
-  100% {
-    box-shadow:
-      0 0 16px 2px rgba(16, 185, 129, 0.5),
-      0 0 32px 4px rgba(139, 92, 246, 0.28);
-  }
-  50% {
-    box-shadow:
-      0 0 28px 6px rgba(16, 185, 129, 0.7),
-      0 0 46px 8px rgba(139, 92, 246, 0.45);
-  }
-}
-
-@utility pulse-ring {
-  animation: pulse-ring 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-@utility float-slow {
-  animation: float-slow 3.5s ease-in-out infinite;
-}
-
-@utility ai-orb-glow {
-  animation: ai-orb-glow 2.8s ease-in-out infinite;
-}
-
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
-  border-radius: 999px;
-  border: 1px solid transparent;
-  background-clip: content-box;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.45);
-}
-
+/* Print layout for Clinical Consultation Reports */
 @media print {
+  .workspace,
+  .workspace main {
+    display: block;
+  }
+  .workspace > .peer {
+    display: none;
+  }
   aside,
   header,
   footer,
@@ -426,20 +358,21 @@
   body,
   main {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #11181c !important;
     padding: 0 !important;
     margin: 0 !important;
-  }
-  .glass-panel,
-  .glass-strong,
-  .glass-card {
-    background: #ffffff !important;
-    border: 1px solid #cbd5e1 !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
   }
   @page {
     margin: 15mm;
     size: auto;
   }
+}
+
+/* React Flow theme integration */
+.workspace .react-flow {
+  --xy-controls-button-background-color: var(--card);
+  --xy-controls-button-background-color-hover: var(--secondary);
+  --xy-controls-button-border-color: var(--border);
+  --xy-controls-button-color: var(--foreground);
+  --xy-handle-background-color: var(--primary);
 }

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Shield, Lock, FileText, Database, Server, UserCheck } from "lucide-react";
 
-import { AppShell } from "@/components/app-shell";
+import { PublicHeader } from "@/components/gateway";
 import { GlassCard, SectionTitle } from "@/components/medical-ui";
 import { CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -24,9 +24,9 @@ export const Route = createFileRoute("/privacy")({
     ],
   }),
   errorComponent: ({ error, reset }) => (
-    <AppShell title="Privacy Policy" subtitle="Data governance">
+    <main className="p-8">
       <GlassCard className="p-8 text-center">
-        <h2 className="text-lg font-semibold text-destructive">Privacy Notice Error</h2>
+        <h2 className="text-lg font-semibold text-destructive">Privacy notice error</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           {(error as Error)?.message || "Failed to load policy statement."}
         </p>
@@ -34,200 +34,166 @@ export const Route = createFileRoute("/privacy")({
           Retry
         </Button>
       </GlassCard>
-    </AppShell>
+    </main>
   ),
   component: PrivacyPage,
 });
 
 function PrivacyPage() {
   return (
-    <AppShell
-      title="Privacy Policy"
-      subtitle="Data protection standards, clinical confidentiality, and architecture security"
-      wide
-      actions={
-        <Button asChild size="sm" variant="outline">
-          <Link to="/dashboard">
-            <ArrowLeft className="mr-1.5 h-4 w-4" /> Back to Dashboard
-          </Link>
-        </Button>
-      }
-    >
-      <div className="mx-auto max-w-4xl space-y-6">
-        <GlassCard>
-          <CardHeader className="pb-3">
-            <SectionTitle
-              icon={Shield}
-              title="Overview and Commitment"
-              hint="Effective Date: October 2026"
-            />
-          </CardHeader>
-          <CardContent className="space-y-4 text-sm leading-relaxed text-muted-foreground">
-            <p className="text-foreground font-medium">
-              MEDGUIDE AI operates as an evidence-based clinical decision support tool designed for
-              licensed clinicians, healthcare trainees, and medical researchers. We adhere to
-              rigorous information security, patient data privacy, and minimal retention principles.
-            </p>
-            <p>
-              This Privacy Policy explains how information entered into the platform is handled,
-              where it is processed, and how your clinician account data is isolated.
-            </p>
-          </CardContent>
-        </GlassCard>
+    <div className="min-h-screen bg-background pb-14">
+      <PublicHeader />
+      <main className="mx-auto max-w-3xl px-5 pt-6 sm:px-8">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+        >
+          <ArrowLeft className="size-4" />
+          Back to MedGuide
+        </Link>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <header className="mt-6 mb-8 border-b border-border pb-6">
+          <p className="text-xs font-medium text-primary">Effective October 2026</p>
+          <h1 className="mt-2 font-atlas text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
+            Privacy policy
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            How MEDGUIDE AI handles de-identified clinical queries, local radiograph checks, and
+            per-user cloud storage isolation.
+          </p>
+        </header>
+
+        <div className="space-y-5">
           <GlassCard>
-            <CardHeader className="pb-3">
-              <SectionTitle icon={Lock} title="1. Patient Data and Confidentiality" />
+            <CardHeader className="pb-2">
+              <SectionTitle icon={Shield} title="Overview & commitment" />
             </CardHeader>
-            <CardContent className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-              <p>
-                <strong className="text-foreground">De-Identified Data Input:</strong> Clinicians
-                are required to enter only de-identified or pseudonymized clinical case summaries.
-                Do not input unmasked direct identifiers such as full patient legal names, national
-                identification numbers, or residential addresses.
+            <CardContent className="space-y-3 pt-1 text-sm leading-relaxed text-muted-foreground">
+              <p className="font-medium text-foreground">
+                MEDGUIDE AI operates as an evidence-based clinical decision support prototype for
+                medical students, healthcare trainees, and researchers, following strict data
+                minimization and tenant isolation principles.
               </p>
               <p>
-                <strong className="text-foreground">Clinical Purpose Limitation:</strong>{" "}
-                Information submitted during consultation intake is utilized exclusively to perform
-                real-time literature retrieval, allergy verification, drug-drug interaction
+                This policy describes how submitted information is processed, which public
+                biomedical databases are queried, and how you control or delete your records.
+              </p>
+            </CardContent>
+          </GlassCard>
+
+          <GlassCard>
+            <CardHeader className="pb-2">
+              <SectionTitle icon={Lock} title="1. Patient data & confidentiality" />
+            </CardHeader>
+            <CardContent className="space-y-3 pt-1 text-sm leading-relaxed text-muted-foreground">
+              <p>
+                <strong className="text-foreground">De-identified input only:</strong> Enter only
+                synthetic or pseudonymized clinical summaries. Never input patient legal names,
+                medical record numbers, national IDs, or contact details.
+              </p>
+              <p>
+                <strong className="text-foreground">Clinical purpose limitation:</strong> Submitted
+                case text is used solely for literature retrieval, allergy verification, drug label
                 auditing, and differential reasoning.
               </p>
             </CardContent>
           </GlassCard>
 
           <GlassCard>
-            <CardHeader className="pb-3">
-              <SectionTitle icon={Server} title="2. Client-Side Inference & Cloud Asset Storage" />
+            <CardHeader className="pb-2">
+              <SectionTitle icon={Server} title="2. Client-side inference & media storage" />
             </CardHeader>
-            <CardContent className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+            <CardContent className="space-y-3 pt-1 text-sm leading-relaxed text-muted-foreground">
               <p>
-                <strong className="text-foreground">Imaging Processing & Vision Analysis:</strong>{" "}
-                Local visual saliency heatmaps run in your browser via ONNX Runtime WebAssembly,
-                while candidate radiological findings and narrative interpretation are processed
-                server-side via the Google Gemini Vision API when you submit an image for analysis.
-                Never upload images containing burned-in patient identifiers or unmasked PHI.
+                <strong className="text-foreground">Imaging processing:</strong> Pre-flight quality
+                checks and optional ONNX saliency run inside your browser. Candidate radiological
+                findings are processed via Google Gemini Vision only after explicit
+                de-identification consent.
               </p>
               <p>
-                <strong className="text-foreground">Cloud Storage CDN Processing:</strong> When
-                cloud storage is configured, resized and de-identified radiograph images are
-                uploaded to Cloudinary CDN via TLS 1.3 to generate persistent thumbnails and study
-                assets for your authenticated workspace. If Cloudinary is not configured or offline,
-                images remain strictly in local browser memory without leaving your machine.
-              </p>
-              <p>
-                <strong className="text-foreground">Strict PHI Policy:</strong> Clinicians and
-                students must never upload radiographs or case files containing unmasked Protected
-                Health Information (PHI), including burned-in patient legal names, MRNs, or hospital
-                accession identifiers.
+                <strong className="text-foreground">Cloud asset CDN:</strong> When Cloudinary is
+                configured, resized de-identified radiographs are stored over TLS to generate study
+                thumbnails. When offline or unconfigured, images remain strictly in browser memory.
               </p>
             </CardContent>
           </GlassCard>
-        </div>
 
-        <GlassCard>
-          <CardHeader className="pb-3">
-            <SectionTitle icon={Database} title="3. Cloud Storage and Tenant Isolation" />
-          </CardHeader>
-          <CardContent className="space-y-4 text-sm leading-relaxed text-muted-foreground">
-            <p>
-              When authenticated via Google OAuth, your workspace records (saved patients,
-              consultation traces, clinical timelines, downsampled imaging thumbnails, and generated
-              reports) are stored in Cloud Firestore under per-user isolation security rules:
-            </p>
-            <div className="rounded-lg border border-border/80 bg-card/60 p-3 font-mono text-xs text-foreground">
-              match /users/&#123;userId&#125;/&#123;document=**&#125; &#123; allow read, write: if
-              request.auth != null &amp;&amp; request.auth.uid == userId; &#125;
-            </div>
-            <p>
-              Each user account is isolated to its own sub-collection hierarchy. No clinician can
-              read, modify, or query clinical records belonging to another clinician account. Note
-              that while this enforces strong tenant isolation, MEDGUIDE AI is an academic clinical
-              research prototype and is not certified for regulated hospital production EHR
-              deployments.
-            </p>
-          </CardContent>
-        </GlassCard>
+          <GlassCard>
+            <CardHeader className="pb-2">
+              <SectionTitle icon={Database} title="3. Cloud storage & tenant isolation" />
+            </CardHeader>
+            <CardContent className="space-y-3 pt-1 text-sm leading-relaxed text-muted-foreground">
+              <p>
+                Authenticated workspace records are isolated per Google account in Cloud Firestore:
+              </p>
+              <pre className="overflow-x-auto rounded-lg bg-surface-subtle p-3.5 font-mono text-xs text-foreground">
+                {`match /users/{userId}/{document=**} {
+  allow read, write: if request.auth != null && request.auth.uid == userId;
+}`}
+              </pre>
+              <p>
+                No user can read or modify another user&apos;s records. MEDGUIDE AI is an academic
+                prototype and is not certified for regulated hospital EHR deployments.
+              </p>
+            </CardContent>
+          </GlassCard>
 
-        <GlassCard>
-          <CardHeader className="pb-3">
-            <SectionTitle icon={FileText} title="4. External Biomedical Query Services" />
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-            <p>
-              To synthesize verifiable differential diagnoses, MEDGUIDE AI communicates with
-              authoritative public medical databases:
-            </p>
-            <ul className="list-disc space-y-1.5 pl-5">
-              <li>
-                <strong className="text-foreground">
-                  National Center for Biotechnology Information (NCBI):
-                </strong>{" "}
-                Keyword queries to PubMed E-utilities for peer-reviewed studies.
-              </li>
-              <li>
-                <strong className="text-foreground">Europe PMC:</strong> Supplemental biomedical
-                literature indexing.
-              </li>
-              <li>
-                <strong className="text-foreground">
-                  U.S. National Library of Medicine (NLM):
-                </strong>{" "}
-                RxNav API for standardized drug interaction checks.
-              </li>
-              <li>
-                <strong className="text-foreground">
-                  U.S. Food and Drug Administration (FDA):
-                </strong>{" "}
-                openFDA API for official drug labeling and boxed warnings.
-              </li>
-              <li>
-                <strong className="text-foreground">World Health Organization (WHO):</strong>{" "}
-                Clinical practice guideline indices.
-              </li>
-              <li>
-                <strong className="text-foreground">Google Generative AI (AI Studio):</strong>{" "}
-                Server-side processing for synthesis, vision analysis, and safety auditing. Note
-                that under Google AI Studio Free Tier terms, submitted inputs may be used by Google
-                to improve its products; always use de-identified or synthetic clinical inputs.
-              </li>
-            </ul>
-          </CardContent>
-        </GlassCard>
+          <GlassCard>
+            <CardHeader className="pb-2">
+              <SectionTitle icon={FileText} title="4. External biomedical query services" />
+            </CardHeader>
+            <CardContent className="space-y-3 pt-1 text-sm leading-relaxed text-muted-foreground">
+              <p>MEDGUIDE AI queries authoritative public medical APIs:</p>
+              <ul className="list-disc space-y-1.5 pl-5">
+                <li>
+                  <strong className="text-foreground">NCBI PubMed &amp; Europe PMC:</strong>{" "}
+                  Peer-reviewed biomedical abstracts and open-access articles.
+                </li>
+                <li>
+                  <strong className="text-foreground">NIH RxNorm &amp; DailyMed:</strong> Drug
+                  normalization and structured product labeling.
+                </li>
+                <li>
+                  <strong className="text-foreground">U.S. FDA openFDA:</strong> Official drug
+                  monographs and boxed warnings.
+                </li>
+                <li>
+                  <strong className="text-foreground">Google Generative AI:</strong> Server-side
+                  clinical synthesis and opt-in vision analysis on de-identified inputs.
+                </li>
+              </ul>
+            </CardContent>
+          </GlassCard>
 
-        <GlassCard>
-          <CardHeader className="pb-3">
-            <SectionTitle icon={UserCheck} title="5. Data Retention, Portability, and Deletion" />
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-            <p>You maintain complete ownership and control over your clinical workspace data.</p>
-            <p>
-              To permanently remove all patient records, consultations, timelines, and reports from
-              the cloud database, navigate to the{" "}
-              <Link to="/settings" className="text-primary underline font-medium">
+          <GlassCard>
+            <CardHeader className="pb-2">
+              <SectionTitle icon={UserCheck} title="5. Data retention & deletion" />
+            </CardHeader>
+            <CardContent className="space-y-3 pt-1 text-sm leading-relaxed text-muted-foreground">
+              <p>
+                To permanently remove all saved patient records, consultations, timelines, imaging
+                studies, and reports, open{" "}
+                <Link to="/settings" className="font-medium text-primary underline">
+                  Settings
+                </Link>{" "}
+                and select &ldquo;Clear all saved clinical records.&rdquo;
+              </p>
+            </CardContent>
+          </GlassCard>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 text-xs text-muted-foreground">
+            <p>Questions about privacy may be directed to your workspace administrator.</p>
+            <div className="flex items-center gap-4">
+              <Link to="/terms" className="font-medium text-primary hover:underline">
+                Terms of use
+              </Link>
+              <Link to="/settings" className="font-medium text-primary hover:underline">
                 Settings
-              </Link>{" "}
-              page and use the "Wipe all data" utility. This initiates an immediate batch deletion
-              across all sub-collections.
-            </p>
-          </CardContent>
-        </GlassCard>
-
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border/80 bg-card/60 p-4 text-xs text-muted-foreground">
-          <p>
-            Questions or security reports regarding data privacy may be directed to your local
-            system administrator.
-          </p>
-          <div className="flex items-center gap-4">
-            <Link to="/terms" className="text-primary hover:underline font-medium">
-              Terms and Conditions
-            </Link>
-            <Link to="/settings" className="text-primary hover:underline font-medium">
-              Data Settings
-            </Link>
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
-    </AppShell>
+      </main>
+    </div>
   );
 }

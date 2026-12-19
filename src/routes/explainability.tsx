@@ -30,13 +30,13 @@ export const Route = createFileRoute("/explainability")({
   }),
   head: () => ({
     meta: [
-      { title: "Explainability : MEDGUIDE AI" },
+      { title: "Evidence Audit : MEDGUIDE AI" },
       {
         name: "description",
         content:
-          "See why a conclusion was reached: supporting evidence, contradicting evidence, guidelines and confidence breakdown.",
+          "Inspect supporting evidence, contradicting evidence, guidelines and confidence signals behind every consultation.",
       },
-      { property: "og:title", content: "Explainability : MEDGUIDE AI" },
+      { property: "og:title", content: "Evidence Audit : MEDGUIDE AI" },
       {
         property: "og:description",
         content:
@@ -45,14 +45,14 @@ export const Route = createFileRoute("/explainability")({
     ],
   }),
   errorComponent: ({ error, reset }) => (
-    <AppShell title="Explainability" subtitle="Clinical reasoning traces">
+    <AppShell title="Evidence audit" subtitle="Clinical reasoning traces">
       <GlassCard className="p-8 text-center">
-        <h2 className="text-lg font-semibold text-destructive">Explainability Trace Error</h2>
+        <h2 className="text-lg font-semibold text-destructive">Explainability trace error</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           {(error as Error)?.message || "Failed to load reasoning trace for this consultation."}
         </p>
         <Button onClick={reset} className="mt-4" size="sm">
-          Retry Trace
+          Retry trace
         </Button>
       </GlassCard>
     </AppShell>
@@ -74,20 +74,19 @@ function ExplainPage() {
   );
 
   const record = id ? docData : latestDocs?.[0];
-
   const r = record?.result;
 
   const radar = r?.confidence
     ? [
         {
-          metric: "Source agreement",
+          metric: "Agreement",
           value: Math.round((r.confidence.sourceAgreement ?? 0) * 100),
         },
         { metric: "Guidelines", value: Math.round((r.confidence.guidelineAgreement ?? 0) * 100) },
         { metric: "Retrieval", value: Math.round((r.confidence.retrievalQuality ?? 0) * 100) },
         { metric: "Graph", value: Math.round((r.confidence.graphConsistency ?? 0) * 100) },
         {
-          metric: "Completeness",
+          metric: "Complete",
           value: Math.round((r.confidence.evidenceCompleteness ?? 0) * 100),
         },
         { metric: "Safety", value: Math.round((1 - (r.confidence.hallucinationRisk ?? 0)) * 100) },
@@ -96,28 +95,33 @@ function ExplainPage() {
 
   return (
     <AppShell
-      title="Explainability"
-      subtitle="Why the platform reached this conclusion"
+      title="Evidence audit"
+      subtitle="Verify the supporting citations, counter-evidence and deterministic confidence signals."
       wide
       actions={r?.confidence ? <ConfidenceBadge band={r.confidence.band} /> : undefined}
     >
       {!record || !r ? (
         <EmptyState
           icon={ScanEye}
-          title="No consultation to explain"
-          description="Run and save a consultation: its full reasoning path, evidence and confidence signals appear here."
+          title="No consultation to audit"
+          description="Save a completed consultation to inspect its full reasoning path, retrieved evidence and confidence breakdown."
         />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
-          <div className="space-y-4">
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="space-y-5">
             <GlassCard>
-              <CardHeader className="pb-2">
-                <SectionTitle title="Question" hint={new Date(record.createdAt).toLocaleString()} />
+              <CardHeader className="border-b border-border/70 pb-3">
+                <SectionTitle
+                  title="Clinical question"
+                  hint={new Date(record.createdAt).toLocaleString()}
+                />
               </CardHeader>
-              <CardContent>
-                <p className="text-sm">{record.question}</p>
+              <CardContent className="pt-4">
+                <p className="text-[15px] font-medium leading-relaxed text-foreground">
+                  {record.question}
+                </p>
                 {r.explain?.why && (
-                  <p className="mt-3 border-t border-border/60 pt-3 text-sm leading-relaxed text-muted-foreground">
+                  <p className="mt-3.5 border-t border-border/70 pt-3.5 text-sm leading-relaxed text-muted-foreground">
                     {r.explain.why}
                   </p>
                 )}
@@ -127,13 +131,13 @@ function ExplainPage() {
             <div className="grid gap-4 md:grid-cols-2">
               <GlassCard>
                 <CardHeader className="pb-2">
-                  <SectionTitle icon={CheckCircle2} title="Supporting" />
+                  <SectionTitle icon={CheckCircle2} title="Supporting evidence" />
                 </CardHeader>
-                <CardContent className="space-y-1.5">
+                <CardContent className="space-y-2 pt-2">
                   {(r.explain?.supporting ?? []).map((s, i) => (
                     <p
                       key={i}
-                      className="rounded-md border border-success/25 bg-success/5 p-2 text-xs leading-relaxed"
+                      className="rounded-lg border border-success/25 bg-success/[0.06] px-3 py-2 text-xs leading-relaxed text-foreground"
                     >
                       {s}
                     </p>
@@ -146,13 +150,13 @@ function ExplainPage() {
 
               <GlassCard>
                 <CardHeader className="pb-2">
-                  <SectionTitle icon={XCircle} title="Contradicting" />
+                  <SectionTitle icon={XCircle} title="Gaps & counter-evidence" />
                 </CardHeader>
-                <CardContent className="space-y-1.5">
+                <CardContent className="space-y-2 pt-2">
                   {(r.explain?.contradicting ?? []).map((s, i) => (
                     <p
                       key={i}
-                      className="rounded-md border border-destructive/25 bg-destructive/5 p-2 text-xs leading-relaxed"
+                      className="rounded-lg border border-destructive/25 bg-destructive/[0.06] px-3 py-2 text-xs leading-relaxed text-foreground"
                     >
                       {s}
                     </p>
@@ -169,9 +173,9 @@ function ExplainPage() {
                 <CardHeader className="pb-2">
                   <SectionTitle title="Guideline alignment" />
                 </CardHeader>
-                <CardContent className="space-y-1.5">
+                <CardContent className="space-y-1.5 pt-2">
                   {r.explain.guidelines.map((g, i) => (
-                    <p key={i} className="text-xs leading-relaxed text-muted-foreground">
+                    <p key={i} className="text-sm leading-relaxed text-muted-foreground">
                       • {g}
                     </p>
                   ))}
@@ -180,10 +184,13 @@ function ExplainPage() {
             ) : null}
 
             <GlassCard>
-              <CardHeader className="pb-2">
-                <SectionTitle title="Evidence trail" hint={`${r.evidence.length} sources`} />
+              <CardHeader className="border-b border-border/70 pb-3">
+                <SectionTitle
+                  title="Evidence trail"
+                  hint={`${r.evidence.length} ${r.evidence.length === 1 ? "source" : "sources"}`}
+                />
               </CardHeader>
-              <CardContent className="grid gap-2 md:grid-cols-2">
+              <CardContent className="grid gap-3 pt-4 md:grid-cols-2">
                 {r.evidence.map((e) => (
                   <EvidenceItem key={e.id} source={e} />
                 ))}
@@ -191,25 +198,25 @@ function ExplainPage() {
             </GlassCard>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-5">
             {r.confidence && (
               <GlassCard>
                 <CardHeader className="pb-2">
                   <SectionTitle title="Confidence signals" hint={r.confidence.reasoning} />
                 </CardHeader>
-                <CardContent className="h-[260px]">
+                <CardContent className="h-[260px] pt-2">
                   <ResponsiveContainer width="100%" height="100%">
                     <RadarChart data={radar} outerRadius="70%">
                       <PolarGrid stroke="var(--color-border)" />
                       <PolarAngleAxis
                         dataKey="metric"
-                        tick={{ fontSize: 9, fill: "var(--color-muted-foreground)" }}
+                        tick={{ fontSize: 11, fill: "var(--color-muted-foreground)" }}
                       />
                       <Radar
                         dataKey="value"
                         stroke="var(--color-primary)"
                         fill="var(--color-primary)"
-                        fillOpacity={0.25}
+                        fillOpacity={0.22}
                       />
                     </RadarChart>
                   </ResponsiveContainer>
@@ -221,7 +228,7 @@ function ExplainPage() {
               <CardHeader className="pb-2">
                 <SectionTitle title="Agent trace" hint="Step-by-step verification pipeline" />
               </CardHeader>
-              <CardContent className="space-y-1.5">
+              <CardContent className="space-y-2 pt-2">
                 {r.traces.map((t) => (
                   <AgentPill
                     key={t.agent}

@@ -45,7 +45,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/timeline")({
   head: () => ({
     meta: [
-      { title: "Clinical Timeline · MEDGUIDE AI" },
+      { title: "Timeline : MEDGUIDE AI" },
       {
         name: "description",
         content:
@@ -59,14 +59,14 @@ export const Route = createFileRoute("/timeline")({
     ],
   }),
   errorComponent: ({ error, reset }) => (
-    <AppShell title="Clinical Timeline" subtitle="Patient trajectory">
+    <AppShell title="Timeline" subtitle="Patient trajectory">
       <GlassCard className="p-8 text-center">
-        <h2 className="text-lg font-semibold text-destructive">Timeline Error</h2>
+        <h2 className="text-lg font-semibold text-destructive">Timeline error</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           {(error as Error)?.message || "Failed to load clinical timeline events."}
         </p>
         <Button onClick={reset} className="mt-4" size="sm">
-          Retry Timeline
+          Retry timeline
         </Button>
       </GlassCard>
     </AppShell>
@@ -77,6 +77,7 @@ export const Route = createFileRoute("/timeline")({
 const kinds: Array<{
   value: TimelineEvent["kind"];
   label: string;
+  shortLabel: string;
   icon: typeof AlertCircle;
   badgeCls: string;
   dotCls: string;
@@ -84,44 +85,50 @@ const kinds: Array<{
   {
     value: "symptom",
     label: "Symptom",
+    shortLabel: "Symptom",
     icon: AlertCircle,
-    badgeCls: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
-    dotCls: "border-amber-500/50 text-amber-600 dark:text-amber-400 bg-amber-500/10",
+    badgeCls: "border-warning/30 bg-warning/10 text-warning",
+    dotCls: "border-warning/40 bg-warning/10 text-warning",
   },
   {
     value: "test",
-    label: "Laboratory & Diagnostic",
+    label: "Laboratory & diagnostic",
+    shortLabel: "Labs",
     icon: FileSearch,
-    badgeCls: "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30",
-    dotCls: "border-sky-500/50 text-sky-600 dark:text-sky-400 bg-sky-500/10",
+    badgeCls: "border-info/30 bg-info/10 text-info",
+    dotCls: "border-info/40 bg-info/10 text-info",
   },
   {
     value: "medication",
     label: "Medication & Rx",
+    shortLabel: "Medication",
     icon: Pill,
-    badgeCls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
-    dotCls: "border-emerald-500/50 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10",
+    badgeCls: "border-success/30 bg-success/10 text-success",
+    dotCls: "border-success/40 bg-success/10 text-success",
   },
   {
     value: "imaging",
-    label: "Imaging & Radiology",
+    label: "Imaging & radiology",
+    shortLabel: "Imaging",
     icon: ImageIcon,
-    badgeCls: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30",
-    dotCls: "border-cyan-500/50 text-cyan-600 dark:text-cyan-400 bg-cyan-500/10",
+    badgeCls: "border-primary/30 bg-secondary text-primary",
+    dotCls: "border-primary/40 bg-secondary text-primary",
   },
   {
     value: "outcome",
-    label: "Clinical Outcome",
+    label: "Clinical outcome",
+    shortLabel: "Outcome",
     icon: CheckCircle,
-    badgeCls: "bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/30",
-    dotCls: "border-teal-500/50 text-teal-600 dark:text-teal-400 bg-teal-500/10",
+    badgeCls: "border-success/35 bg-success/10 text-success",
+    dotCls: "border-success/45 bg-success/10 text-success",
   },
   {
     value: "note",
-    label: "Clinical Note",
+    label: "Clinical note",
+    shortLabel: "Note",
     icon: StickyNote,
-    badgeCls: "bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30",
-    dotCls: "border-slate-500/50 text-slate-600 dark:text-slate-400 bg-slate-500/10",
+    badgeCls: "border-border bg-muted text-muted-foreground",
+    dotCls: "border-border bg-muted text-muted-foreground",
   },
 ];
 
@@ -129,10 +136,7 @@ function TimelinePage() {
   const [user] = useAuthState(auth);
   const cols = user ? getCollections(user.uid) : null;
 
-  // Toggle for Collapsible Event Intake Form (Hidden by default)
   const [isFormOpen, setIsFormOpen] = useState(false);
-
-  // Patient selection and filtering
   const [selectedPatient, setSelectedPatient] = useState<string>("all");
   const [kindFilter, setKindFilter] = useState<string>("all");
 
@@ -140,7 +144,6 @@ function TimelinePage() {
     cols ? query(cols.patients, orderBy("createdAt", "desc")) : null,
   );
 
-  // Events filtered by selected patient (or all if "all" selected)
   const [events] = useTypedCollection<TimelineEvent>(
     cols && selectedPatient && selectedPatient !== "all"
       ? query(cols.timeline, where("patientId", "==", selectedPatient), orderBy("date", "desc"))
@@ -149,7 +152,6 @@ function TimelinePage() {
         : null,
   );
 
-  // Form intake state
   const [intakePatientId, setIntakePatientId] = useState<string>("all");
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [kind, setKind] = useState<TimelineEvent["kind"]>("symptom");
@@ -181,7 +183,7 @@ function TimelinePage() {
     setTitle("");
     setDetail("");
     setIsFormOpen(false);
-    toast.success("Event added to clinical timeline");
+    toast.success("Event added to timeline");
   };
 
   const filteredEvents = events.filter((e) => {
@@ -189,15 +191,7 @@ function TimelinePage() {
     return true;
   });
 
-  const counts: {
-    all: number;
-    symptom: number;
-    test: number;
-    medication: number;
-    imaging: number;
-    outcome: number;
-    note: number;
-  } = {
+  const counts = {
     all: events.length,
     symptom: events.filter((e) => e.kind === "symptom").length,
     test: events.filter((e) => e.kind === "test").length,
@@ -209,16 +203,16 @@ function TimelinePage() {
 
   return (
     <AppShell
-      title="Clinical Timeline"
-      subtitle="Chronological trajectory of patient signs, investigations, therapies, and outcomes"
+      title="Timeline"
+      subtitle="Chronological trajectory of symptoms, diagnostics, treatments and outcomes."
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Select value={selectedPatient} onValueChange={setSelectedPatient}>
-            <SelectTrigger className="h-8 w-[190px] text-xs">
+            <SelectTrigger aria-label="Filter by patient" className="h-8.5 w-[200px] text-xs">
               <SelectValue placeholder="All patients" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All timeline (All patients)</SelectItem>
+              <SelectItem value="all">All patients</SelectItem>
               {patients.map((p) => (
                 <SelectItem key={p.id} value={String(p.id)}>
                   {p.name}
@@ -234,31 +228,23 @@ function TimelinePage() {
                 setIntakePatientId(selectedPatient !== "all" ? selectedPatient : "all");
                 setIsFormOpen(true);
               }}
-              className="h-8 gap-1.5 text-xs shadow-xs"
             >
-              <PlusCircle className="h-3.5 w-3.5" /> Add Event
+              <PlusCircle className="size-3.5" /> Add event
             </Button>
           )}
         </div>
       }
     >
-      <div className="space-y-6">
-        {/* Expandable Clinical Event Intake Card */}
+      <div className="space-y-5">
         {isFormOpen && (
-          <GlassCard className="border-primary/40 shadow-xl shadow-primary/5 animate-in fade-in slide-in-from-top-2 duration-300">
-            <CardHeader className="border-b border-border/50 pb-3">
+          <GlassCard className="border-primary/30">
+            <CardHeader className="border-b border-border/70 pb-3.5">
               <SectionTitle
                 icon={Timer}
-                title="New Clinical Timeline Event"
-                hint="Record symptoms, diagnostic findings, prescriptions, imaging results, or clinical outcomes"
+                title="Record clinical event"
                 right={
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-8 gap-1 text-xs"
-                    onClick={() => setIsFormOpen(false)}
-                  >
-                    <X className="h-3.5 w-3.5" /> Close Form
+                  <Button size="sm" variant="ghost" onClick={() => setIsFormOpen(false)}>
+                    <X className="size-4" /> Close
                   </Button>
                 }
               />
@@ -267,15 +253,15 @@ function TimelinePage() {
               <div className="grid gap-3 sm:grid-cols-3">
                 {patients.length > 0 && (
                   <div>
-                    <Label className="text-xs font-semibold text-muted-foreground">
+                    <Label className="text-xs font-medium text-muted-foreground">
                       Patient (optional)
                     </Label>
                     <Select value={intakePatientId} onValueChange={setIntakePatientId}>
-                      <SelectTrigger className="mt-1 h-9 text-xs">
+                      <SelectTrigger aria-label="Patient" className="mt-1.5 h-9.5 text-xs">
                         <SelectValue placeholder="All timeline (no patient)" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All timeline (no patient)</SelectItem>
+                        <SelectItem value="all">Unassigned</SelectItem>
                         {patients.map((p) => (
                           <SelectItem key={p.id} value={String(p.id)}>
                             {p.name}
@@ -286,24 +272,27 @@ function TimelinePage() {
                   </div>
                 )}
                 <div>
-                  <Label className="text-xs font-semibold text-muted-foreground">Event Date</Label>
+                  <Label htmlFor="event-date" className="text-xs font-medium text-muted-foreground">
+                    Event date
+                  </Label>
                   <Input
                     type="date"
-                    className="mt-1 h-9 text-xs"
+                    id="event-date"
+                    className="mt-1.5 h-9.5 text-xs"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
                   />
                 </div>
                 <div>
-                  <Label className="text-xs font-semibold text-muted-foreground">Event Type</Label>
+                  <Label className="text-xs font-medium text-muted-foreground">Category</Label>
                   <Select value={kind} onValueChange={(v) => setKind(v as TimelineEvent["kind"])}>
-                    <SelectTrigger className="mt-1 h-9 text-xs">
+                    <SelectTrigger aria-label="Event type" className="mt-1.5 h-9.5 text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {kinds.map((k) => (
                         <SelectItem key={k.value} value={k.value}>
-                          <span className="capitalize">{k.label}</span>
+                          {k.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -312,20 +301,20 @@ function TimelinePage() {
               </div>
 
               <FormField
-                label="Event Title"
-                placeholder="e.g. Acute onset dyspnea, Elevated troponin I (1.8 ng/mL), Started Azithromycin 500mg IV"
+                label="Event title"
+                placeholder="e.g. Acute onset dyspnea, Elevated troponin I (1.8 ng/mL)"
                 value={title}
                 onChange={setTitle}
               />
 
               <FormArea
-                label="Clinical Details & Observations"
-                placeholder="Detailed findings, physical exam observations, lab values, dosages, response to therapy, or progression notes..."
+                label="Clinical observations"
+                placeholder="Physical findings, lab values, dosages, or response to therapy…"
                 value={detail}
                 onChange={setDetail}
               />
 
-              <div className="flex items-center justify-end gap-2 border-t border-border/40 pt-3">
+              <div className="flex items-center justify-end gap-2 border-t border-border/70 pt-3">
                 <Button
                   variant="outline"
                   size="sm"
@@ -334,45 +323,43 @@ function TimelinePage() {
                     setTitle("");
                     setDetail("");
                   }}
-                  className="h-8 text-xs"
                 >
                   Cancel
                 </Button>
-                <Button size="sm" onClick={add} className="h-8 gap-1.5 text-xs">
-                  <PlusCircle className="h-3.5 w-3.5" /> Add to Timeline
+                <Button size="sm" onClick={add}>
+                  <PlusCircle className="size-3.5" /> Save event
                 </Button>
               </div>
             </CardContent>
           </GlassCard>
         )}
 
-        {/* Full-Width Clinical Course Timeline */}
         <GlassCard>
-          <CardHeader className="border-b border-border/50 pb-3">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <CardHeader className="border-b border-border/70 pb-3.5">
+            <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
               <SectionTitle
                 icon={Timer}
-                title="Clinical Course"
+                title="Event history"
                 hint={
                   selectedPatient !== "all"
                     ? `${filteredEvents.length} events for ${patients.find((p) => String(p.id) === selectedPatient)?.name || "selected patient"}`
-                    : `${filteredEvents.length} of ${events.length} chronological events recorded`
+                    : `${filteredEvents.length} of ${events.length} events`
                 }
               />
 
-              {/* Event Type Filter Pills */}
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
+                  aria-pressed={kindFilter === "all"}
                   onClick={() => setKindFilter("all")}
                   className={cn(
-                    "rounded-md border px-2.5 py-1 text-xs font-medium transition-all",
+                    "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
                     kindFilter === "all"
-                      ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                      : "border-border/60 bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground",
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card text-muted-foreground hover:border-primary/35 hover:text-foreground",
                   )}
                 >
-                  All ({counts.all || 0})
+                  All ({counts.all})
                 </button>
                 {kinds.map((k) => {
                   const c = counts[k.value] || 0;
@@ -382,64 +369,60 @@ function TimelinePage() {
                     <button
                       key={k.value}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => setKindFilter(active ? "all" : k.value)}
                       className={cn(
-                        "rounded-md border px-2.5 py-1 text-xs font-medium capitalize transition-all",
+                        "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
                         active
-                          ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                          : "border-border/60 bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground",
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-card text-muted-foreground hover:border-primary/35 hover:text-foreground",
                       )}
                     >
-                      {k.value} ({c})
+                      {k.shortLabel} ({c})
                     </button>
                   );
                 })}
               </div>
             </div>
           </CardHeader>
-          <CardContent className="pt-5">
+
+          <CardContent className="pt-6">
             {events.length === 0 ? (
-              <div className="py-8">
-                <EmptyState
-                  icon={Timer}
-                  title="Timeline empty"
-                  description="No clinical events recorded yet. Add symptoms, lab tests, medications, imaging, or outcomes to build the trajectory."
-                  action={
-                    !isFormOpen ? (
-                      <Button
-                        size="sm"
-                        onClick={() => {
-                          setIntakePatientId(selectedPatient !== "all" ? selectedPatient : "all");
-                          setIsFormOpen(true);
-                        }}
-                        className="mt-3 gap-1.5 text-xs"
-                      >
-                        <PlusCircle className="h-3.5 w-3.5" /> Add First Event
-                      </Button>
-                    ) : undefined
-                  }
-                />
-              </div>
+              <EmptyState
+                icon={Timer}
+                title="No timeline events recorded"
+                description="Log symptoms, diagnostic results, medications, or outcomes to track progression."
+                action={
+                  !isFormOpen ? (
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        setIntakePatientId(selectedPatient !== "all" ? selectedPatient : "all");
+                        setIsFormOpen(true);
+                      }}
+                    >
+                      <PlusCircle className="size-3.5" /> Add first event
+                    </Button>
+                  ) : undefined
+                }
+              />
             ) : filteredEvents.length === 0 ? (
-              <div className="py-8 text-center">
-                <Filter className="mx-auto h-8 w-8 text-muted-foreground/60" />
-                <p className="mt-2 text-sm font-medium">
-                  No events matching &ldquo;{kindFilter}&rdquo; filter
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Try selecting another category or view all events.
+              <div className="py-10 text-center">
+                <Filter className="mx-auto size-7 text-muted-foreground" />
+                <p className="mt-2 text-sm font-medium text-foreground">
+                  No events in this category
                 </p>
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => setKindFilter("all")}
-                  className="mt-3 h-8 text-xs"
+                  className="mt-3"
                 >
-                  Clear Filter
+                  Show all events
                 </Button>
               </div>
             ) : (
-              <ol className="relative space-y-4 border-l-2 border-border/70 pl-6 dark:border-white/10">
+              <ol className="relative ml-3.5 space-y-5 border-l border-border pl-7">
                 {filteredEvents.map((e) => {
                   const kindMeta = kinds.find((k) => k.value === e.kind) || kinds[0]!;
                   const Icon = kindMeta.icon;
@@ -448,44 +431,34 @@ function TimelinePage() {
                     : null;
 
                   return (
-                    <li key={e.id} className="relative group">
-                      {/* Timeline Node Pin */}
+                    <li key={e.id} className="group relative">
                       <span
                         className={cn(
-                          "absolute -left-[33px] flex h-7 w-7 items-center justify-center rounded-lg border shadow-xs transition-transform group-hover:scale-110",
+                          "absolute -left-[43px] top-0.5 flex size-7 items-center justify-center rounded-lg border bg-card",
                           kindMeta.dotCls,
                         )}
                       >
-                        <Icon className="h-3.5 w-3.5" />
+                        <Icon className="size-3.5" />
                       </span>
 
-                      {/* Event Card */}
-                      <div className="rounded-xl border border-border/70 bg-card/60 p-4 backdrop-blur-sm transition-all duration-200 hover:border-primary/40 hover:bg-card/90 hover:shadow-md dark:border-white/[0.08] dark:bg-slate-900/40 dark:hover:border-white/[0.18]">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="rounded-xl border border-border/80 bg-card p-4 transition-[border-color] hover:border-primary/30">
+                        <div className="flex items-start justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-xs font-medium text-muted-foreground tabular-nums">
+                              {e.date}
+                            </span>
                             <Badge
                               variant="outline"
-                              className={cn(
-                                "px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
-                                kindMeta.badgeCls,
-                              )}
+                              className={cn("text-[11px]", kindMeta.badgeCls)}
                             >
                               {kindMeta.label}
                             </Badge>
-
                             {patientObj && (
-                              <Badge
-                                variant="secondary"
-                                className="flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium"
-                              >
-                                <User className="h-3 w-3 text-primary" />
+                              <span className="inline-flex items-center gap-1 rounded-md bg-surface-subtle px-2 py-0.5 text-xs font-medium text-foreground">
+                                <User className="size-3 text-primary" />
                                 {patientObj.name}
-                              </Badge>
+                              </span>
                             )}
-
-                            <span className="font-mono text-xs font-semibold text-muted-foreground">
-                              {e.date}
-                            </span>
                           </div>
 
                           <button
@@ -498,16 +471,18 @@ function TimelinePage() {
                             }}
                             title="Delete timeline event"
                             aria-label="Delete timeline event"
-                            className="rounded-md p-1 text-muted-foreground/60 transition-colors hover:bg-destructive/10 hover:text-destructive"
+                            className="shrink-0 rounded-md p-1.5 text-muted-foreground/70 hover:bg-destructive/10 hover:text-destructive"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash2 className="size-3.5" />
                           </button>
                         </div>
 
-                        <h3 className="mt-2 text-base font-semibold text-foreground">{e.title}</h3>
+                        <h3 className="mt-2 text-[15px] font-semibold text-foreground">
+                          {e.title}
+                        </h3>
 
                         {e.detail && (
-                          <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+                          <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
                             {e.detail}
                           </p>
                         )}

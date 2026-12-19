@@ -22,9 +22,10 @@ import {
   matchDiseases,
 } from "@/lib/medical/graph";
 import type { GraphNode } from "@/lib/agents/types";
-import type { Edge, Node } from "@xyflow/react";
+import type { ClinicalGraphNode } from "@/components/react-flow-graph";
+import type { Edge } from "@xyflow/react";
+import { cn } from "@/lib/utils";
 
-// Lazy-load React Flow: it's a large bundle (~350 kB) only needed on this page
 const ReactFlowGraph = lazy(() => import("@/components/react-flow-graph"));
 
 export const Route = createFileRoute("/graph")({
@@ -40,19 +41,19 @@ export const Route = createFileRoute("/graph")({
       {
         property: "og:description",
         content:
-          "An interactive clinical knowledge graph connecting MeSH/ICD-10 conditions to guidelines, evidence, and contraindications.",
+          "Interactive clinical knowledge graph connecting MeSH/ICD-10 conditions to guidelines, evidence, and contraindications.",
       },
     ],
   }),
   errorComponent: ({ error, reset }) => (
-    <AppShell title="Knowledge Graph" subtitle="Clinical entity network">
+    <AppShell title="Knowledge graph" subtitle="Clinical entity network">
       <GlassCard className="p-8 text-center">
-        <h2 className="text-lg font-semibold text-destructive">Knowledge Graph Error</h2>
+        <h2 className="text-lg font-semibold text-destructive">Knowledge graph error</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           {(error as Error)?.message || "Failed to load clinical knowledge topology."}
         </p>
         <Button onClick={reset} className="mt-4" size="sm">
-          Retry Graph
+          Retry graph
         </Button>
       </GlassCard>
     </AppShell>
@@ -62,6 +63,7 @@ export const Route = createFileRoute("/graph")({
 
 function GraphPage() {
   const [selected, setSelected] = useState<string>(DISEASES[0]!.id);
+  const [showList, setShowList] = useState(false);
   const [filterText, setFilterText] = useState("");
   const [inspectedNode, setInspectedNode] = useState<GraphNode | null>(null);
   const [linkConsultEvidence, setLinkConsultEvidence] = useState(true);
@@ -108,206 +110,248 @@ function GraphPage() {
       g = linkEvidenceToGraph(g, [activeDisease], latestEvidence, 3);
     }
 
-    const byType: Record<string, number> = {};
-    const columns: Record<string, number> = {
-      disease: 0,
-      symptom: 1,
-      risk: 2,
-      lab: 3,
-      drug: 4,
-      treatment: 5,
-      contraindication: 6,
-      complication: 7,
-      evidence: 8,
-    };
-
-    const nodeLookup = new Map<string, GraphNode>(g.nodes.map((n) => [n.id, n]));
-
-    const rfNodes: Node[] = g.nodes.map((n) => {
-      const col = columns[n.type] ?? 0;
-      const row = (byType[n.type] = (byType[n.type] ?? 0) + 1);
+    const nodeLookup = new Map(g.nodes.map((n) => [n.id, n]));
+    const sides = new Map<string, "left" | "right">();
+    const heights = { left: 0, right: 0 };
+    const rfNodes: ClinicalGraphNode[] = g.nodes.map((n) => {
+      const root = n.id === selected;
+      const side = ["symptom", "risk", "lab", "evidence"].includes(n.type) ? "left" : "right";
+      sides.set(n.id, side);
+      const y = heights[side];
+      if (!root) heights[side] += 42 + Math.ceil(n.label.length / 26) * 18;
       return {
         id: n.id,
-        position: { x: col * 230, y: row * 78 },
-        data: { label: n.label },
+        type: "clinical",
+        position: root ? { x: -108, y: -32 } : { x: side === "left" ? -500 : 210, y },
+        data: { label: n.label, side, root, kind: n.type },
+        ariaLabel: `${n.type} ${n.label}`,
         style: {
-          background: "var(--card)",
-          color: "var(--card-foreground)",
-          border: `1.5px solid ${NODE_COLORS[n.type]}`,
+          background: root ? "var(--primary)" : "var(--card)",
+          color: root ? "var(--primary-foreground)" : "var(--card-foreground)",
+          border: "1px solid var(--border)",
+          borderLeft: root ? undefined : `3px solid ${NODE_COLORS[n.type]}`,
           borderRadius: 10,
-          fontSize: 11,
-          padding: "6px 10px",
-          width: 195,
-          boxShadow: "0 1px 3px rgba(0, 0, 0, 0.08)",
+          width: root ? 216 : 292,
+          boxShadow: "0 1px 3px rgba(17,24,28,0.06)",
         },
       };
     });
-
+    for (const node of rfNodes) {
+      if (node.id !== selected) node.position.y -= heights[node.data.side] / 2;
+    }
     const rfEdges: Edge[] = g.edges.map((e) => {
       const isEvidence = e.status === "retrieved-evidence";
       return {
         id: e.id,
         source: e.source,
+        sourceHandle: sides.get(e.target) ?? null,
         target: e.target,
-        label: e.label ?? "",
+        ariaLabel: e.label ?? "",
         animated: isEvidence,
         style: {
-          stroke: isEvidence ? "var(--color-primary)" : "var(--muted-foreground)",
-          strokeOpacity: isEvidence ? 0.75 : 0.4,
-          strokeDasharray: isEvidence ? "5 4" : undefined,
+          stroke: isEvidence ? "var(--primary)" : "var(--muted-foreground)",
+          strokeOpacity: isEvidence ? 0.85 : 0.4,
+          strokeWidth: isEvidence ? 1.8 : 1.2,
         },
-        labelStyle: { fill: "var(--muted-foreground)", fontSize: 9 },
       };
     });
 
     return { nodes: rfNodes, edges: rfEdges, rawNodeMap: nodeLookup };
   }, [selected, activeDisease, linkConsultEvidence, lastConsult]);
 
+  const shownProv = inspectedNode?.provenance ?? activeProvenance;
+
   return (
     <AppShell
-      title="Knowledge Graph"
-      subtitle="Provenance-tagged disease, symptom, drug, contraindication & evidence pathways"
+      title="Knowledge graph"
+      subtitle="Explore MeSH and ICD-10 provenance pathways across 24 curated clinical conditions."
       wide
     >
-      <div className="grid gap-4 lg:grid-cols-[270px_1fr]">
-        <GlassCard>
-          <CardHeader className="pb-2">
+      <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
+        {/* Left: Condition Directory & Type Legend */}
+        <GlassCard className="flex flex-col">
+          <CardHeader className="border-b border-border/70 pb-3">
             <SectionTitle icon={GitBranch} title="Conditions" hint={`${DISEASES.length} curated`} />
           </CardHeader>
-          <CardContent className="space-y-2">
+          <CardContent className="flex flex-1 flex-col gap-3 pt-3.5">
             <Input
               value={filterText}
               onChange={(e) => setFilterText(e.target.value)}
-              placeholder="Filter conditions..."
-              className="h-8 text-xs"
+              aria-label="Filter conditions"
+              placeholder="Filter conditions…"
+              className="h-8.5 text-xs"
             />
+
             {lastConsult?.result?.evidence?.length ? (
               <button
                 type="button"
-                onClick={() => setLinkConsultEvidence((prev) => !prev)}
-                className={`w-full rounded-md border px-2.5 py-1.5 text-left text-[0.68rem] transition-colors ${
+                aria-pressed={linkConsultEvidence}
+                onClick={() => {
+                  setInspectedNode(null);
+                  setLinkConsultEvidence((prev) => !prev);
+                }}
+                className={cn(
+                  "w-full rounded-lg border px-3 py-1.5 text-left text-xs font-medium transition-colors",
                   linkConsultEvidence
-                    ? "border-primary/50 bg-primary/10 text-primary"
-                    : "border-border/60 text-muted-foreground hover:text-foreground"
-                }`}
+                    ? "border-primary/40 bg-secondary text-primary"
+                    : "border-border bg-card text-muted-foreground hover:text-foreground",
+                )}
               >
                 {linkConsultEvidence
                   ? "Linking latest consult evidence"
                   : "Link latest consult evidence"}
               </button>
             ) : null}
-            <div className="max-h-[42vh] space-y-1.5 overflow-y-auto pr-1">
+
+            {!filteredDiseases.length && (
+              <p className="py-4 text-xs text-muted-foreground">No matching conditions.</p>
+            )}
+
+            <div className="max-h-52 space-y-1 overflow-y-auto pr-1 lg:max-h-[46vh]">
               {filteredDiseases.map((d) => (
                 <button
                   key={d.id}
+                  aria-pressed={selected === d.id}
                   type="button"
                   onClick={() => {
                     setSelected(d.id);
                     setInspectedNode(null);
                   }}
-                  className={`w-full rounded-lg border px-3 py-2 text-left text-xs transition-colors touch-manipulation active:scale-[0.99] ${
+                  className={cn(
+                    "w-full rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors",
                     selected === d.id
-                      ? "border-primary/50 bg-primary/10 text-primary font-medium"
-                      : "border-border/60 bg-card/40 hover:border-primary/30"
-                  }`}
+                      ? "border-primary/40 bg-secondary text-primary"
+                      : "border-transparent text-foreground/85 hover:bg-surface-subtle hover:text-foreground",
+                  )}
                 >
                   {d.label}
                 </button>
               ))}
             </div>
-            <div className="pt-2">
-              <p className="mb-1.5 text-[0.68rem] uppercase tracking-wider text-muted-foreground">
-                Legend (click any node to inspect)
-              </p>
-              <div className="flex flex-wrap gap-1.5">
+
+            <div className="mt-auto border-t border-border/70 pt-3">
+              <p className="mb-2 text-[11px] font-medium text-muted-foreground">Entity types</p>
+              <div className="flex flex-wrap gap-x-3 gap-y-1.5">
                 {Object.entries(NODE_COLORS).map(([type, color]) => (
-                  <Badge
+                  <span
                     key={type}
-                    variant="outline"
-                    className="text-[0.6rem]"
-                    style={{ borderColor: color, color }}
+                    className="inline-flex items-center gap-1.5 text-[11px] capitalize text-muted-foreground"
                   >
+                    <span className="size-2 rounded-full" style={{ backgroundColor: color }} />
                     {type}
-                  </Badge>
+                  </span>
                 ))}
               </div>
             </div>
           </CardContent>
         </GlassCard>
 
-        <div className="space-y-3">
-          <GlassCard>
-            <CardContent className="p-3.5 text-xs">
-              <div className="flex flex-wrap items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-primary" />
-                <span className="font-semibold text-foreground">
-                  {inspectedNode ? inspectedNode.label : activeDisease.label}
-                </span>
-                <Badge variant="outline" className="font-mono text-[0.62rem]">
-                  {(inspectedNode?.provenance ?? activeProvenance).status === "retrieved-evidence"
-                    ? "Live Retrieved Evidence"
-                    : "Curated Guideline Reference"}
+        {/* Right: Provenance Bar + Interactive Canvas */}
+        <div className="space-y-4">
+          <GlassCard className="p-4">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <ShieldCheck className="size-4 shrink-0 text-primary" />
+              <span className="text-sm font-semibold text-foreground">
+                {inspectedNode ? inspectedNode.label : activeDisease.label}
+              </span>
+              <Badge variant="default">
+                {shownProv.status === "retrieved-evidence"
+                  ? "Retrieved evidence"
+                  : "Curated guideline"}
+              </Badge>
+              {!inspectedNode && activeProvenance.meshId && (
+                <Badge variant="outline" className="font-mono text-[11px]">
+                  MeSH {activeProvenance.meshId}
                 </Badge>
-                {!inspectedNode && activeProvenance.meshId && (
-                  <Badge variant="outline" className="font-mono text-[0.62rem]">
-                    MeSH: {activeProvenance.meshId}
-                  </Badge>
-                )}
-                {!inspectedNode && activeProvenance.icd10 && (
-                  <Badge variant="outline" className="font-mono text-[0.62rem]">
-                    ICD-10: {activeProvenance.icd10}
-                  </Badge>
-                )}
-                <span className="ml-auto font-mono text-[0.65rem] text-muted-foreground">
-                  Verified: {(inspectedNode?.provenance ?? activeProvenance).lastVerified}
-                </span>
-              </div>
-              <div className="mt-1.5 flex flex-wrap items-center gap-2 text-muted-foreground">
-                <span>
-                  Source: {(inspectedNode?.provenance ?? activeProvenance).guidelineSource}
-                </span>
-                {(inspectedNode?.provenance ?? activeProvenance).guidelineUrl && (
-                  <a
-                    href={(inspectedNode?.provenance ?? activeProvenance).guidelineUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-mono text-[0.68rem] text-primary hover:underline"
-                  >
-                    Open source <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
-                {inspectedNode && (
-                  <button
-                    type="button"
-                    onClick={() => setInspectedNode(null)}
-                    className="ml-auto font-mono text-[0.68rem] text-primary hover:underline"
-                  >
-                    Reset to disease provenance
-                  </button>
-                )}
-              </div>
-            </CardContent>
+              )}
+              {!inspectedNode && activeProvenance.icd10 && (
+                <Badge variant="outline" className="font-mono text-[11px]">
+                  ICD-10 {activeProvenance.icd10}
+                </Badge>
+              )}
+              <span className="ml-auto font-mono text-[11px] text-muted-foreground tabular-nums">
+                Verified {shownProv.lastVerified}
+              </span>
+            </div>
+
+            <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+              <span>Source: {shownProv.guidelineSource}</span>
+              {shownProv.guidelineUrl && (
+                <a
+                  href={shownProv.guidelineUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                >
+                  Open guideline <ExternalLink className="size-3" />
+                </a>
+              )}
+              {inspectedNode && (
+                <button
+                  type="button"
+                  onClick={() => setInspectedNode(null)}
+                  className="ml-auto font-medium text-primary hover:underline"
+                >
+                  Reset to condition
+                </button>
+              )}
+            </div>
           </GlassCard>
 
-          <GlassCard>
-            <CardContent className="h-[52vh] sm:h-[64vh] p-2">
-              <Suspense
-                fallback={
-                  <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-                    Loading graph…
-                  </div>
-                }
-              >
-                <ReactFlowGraph
-                  nodes={nodes}
-                  edges={edges}
-                  onNodeClick={(_, node) => {
-                    const found = rawNodeMap.get(node.id);
-                    if (found) setInspectedNode(found);
-                  }}
-                />
-              </Suspense>
-            </CardContent>
+          <GlassCard className="overflow-hidden">
+            <div className="flex items-center justify-between gap-2 border-b border-border/70 px-4 py-3">
+              <h2 className="text-sm font-semibold text-foreground">Clinical pathway map</h2>
+              <Button variant="outline" size="sm" onClick={() => setShowList(!showList)}>
+                {showList ? "Graph view" : "List view"}
+              </Button>
+            </div>
+            {showList ? (
+              <div className="max-h-[60vh] divide-y divide-border/70 overflow-auto">
+                {Array.from(rawNodeMap.values()).map((node) => (
+                  <button
+                    type="button"
+                    key={node.id}
+                    onClick={() => setInspectedNode(node)}
+                    aria-pressed={node.id === inspectedNode?.id}
+                    className={cn(
+                      "flex w-full flex-wrap items-center gap-3 px-4 py-3 text-left text-sm transition-colors hover:bg-surface-subtle/70",
+                      node.id === inspectedNode?.id && "bg-secondary/60",
+                    )}
+                  >
+                    <span className="inline-flex w-32 items-center gap-2 text-xs font-medium capitalize text-muted-foreground">
+                      <span
+                        className="size-2 rounded-full"
+                        style={{ backgroundColor: NODE_COLORS[node.type] }}
+                      />
+                      {node.type}
+                    </span>
+                    <span className="min-w-40 flex-1 font-medium text-foreground">
+                      {node.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <CardContent className="h-[54vh] p-0 sm:h-[62vh]">
+                <Suspense
+                  fallback={
+                    <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+                      Loading pathway graph…
+                    </div>
+                  }
+                >
+                  <ReactFlowGraph
+                    key={selected + String(linkConsultEvidence)}
+                    nodes={nodes}
+                    edges={edges}
+                    onNodeClick={(_, node) => {
+                      const found = rawNodeMap.get(node.id);
+                      if (found) setInspectedNode(found);
+                    }}
+                  />
+                </Suspense>
+              </CardContent>
+            )}
           </GlassCard>
         </div>
       </div>

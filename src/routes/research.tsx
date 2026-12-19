@@ -48,33 +48,34 @@ import {
   PAPER_CASE_STUDIES,
   type BenchmarkArchitecture,
 } from "@/lib/research/benchmark-data";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/research")({
   head: () => ({
     meta: [
-      { title: "Research Bench & Empirical Evaluation : MEDGUIDE AI" },
+      { title: "Research : MEDGUIDE AI" },
       {
         name: "description",
         content:
           "Simulated comparative benchmark results across 50 multi-system clinical reference vignettes comparing Zero-Shot LLM, Vector RAG, Graph RAG, and Agentic Graph RAG.",
       },
-      { property: "og:title", content: "Research Bench & Empirical Evaluation : MEDGUIDE AI" },
+      { property: "og:title", content: "Research : MEDGUIDE AI" },
       {
         property: "og:description",
         content:
-          "Full research paper evaluation, mathematical formulation, and multi-specialty clinical benchmark suite.",
+          "Full research paper evaluation, deterministic verification checks, and multi-specialty clinical benchmark suite.",
       },
     ],
   }),
   errorComponent: ({ error, reset }) => (
-    <AppShell title="Research Bench" subtitle="Empirical evaluation">
+    <AppShell title="Research" subtitle="Empirical evaluation">
       <GlassCard className="p-8 text-center">
-        <h2 className="text-lg font-semibold text-destructive">Research Suite Error</h2>
+        <h2 className="text-lg font-semibold text-destructive">Research suite error</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           {(error as Error)?.message || "Failed to load research benchmark datasets."}
         </p>
         <Button onClick={reset} className="mt-4" size="sm">
-          Retry Benchmarks
+          Retry benchmarks
         </Button>
       </GlassCard>
     </AppShell>
@@ -136,231 +137,164 @@ function ResearchPage() {
 
   return (
     <AppShell
-      title="Research Bench"
-      subtitle="Simulated illustrative benchmark evaluation and architectural comparison across 50 clinical vignettes"
+      title="Research"
+      subtitle="Deterministic verification checks and simulated architectural benchmarks across 50 vignettes."
+      actions={
+        <Button asChild size="sm" variant="outline">
+          <a href="/paper/main.pdf" target="_blank" rel="noopener noreferrer">
+            <Download className="size-3.5" /> Manuscript PDF
+          </a>
+        </Button>
+      }
     >
-      {/* Paper Header Banner */}
-      <GlassCard className="mb-6 border-primary/30 bg-gradient-to-r from-card via-card to-primary/[0.04]">
-        <CardContent className="p-6">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge
-                  variant="outline"
-                  className="border-primary/40 bg-primary/10 text-primary font-mono text-[0.7rem] uppercase tracking-wider"
-                >
-                  IEEE Transactions Research Manuscript
-                </Badge>
-                <Badge
-                  variant="outline"
-                  className="border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 font-mono text-[0.7rem] uppercase tracking-wider"
-                >
-                  Simulated Pre-Clinical Evaluation
-                </Badge>
-                <Badge
-                  variant="outline"
-                  className="border-border text-muted-foreground font-mono text-[0.7rem]"
-                >
-                  Department of Computer Science & Engineering (AI & ML), PCCOE Pune
-                </Badge>
-              </div>
-              <h1 className="font-display text-xl md:text-2xl font-bold tracking-tight text-foreground">
-                Agentic Graph RAG for Explainable Multimodal Clinical Decision Support with
-                Verifiable Evidence and Client-Side Radiographic Saliency
-              </h1>
-              <p className="text-sm text-muted-foreground max-w-4xl leading-relaxed">
-                Authored by Vikram Kadam, Keshav Mittal, Sandesh Phad, Tejas Shidam, and Madhuri
-                Pagale. Evaluates an adaptive parallel clinical DAG integrating hybrid PubMed
-                (efetch abstracts) &amp; Europe PMC retrieval, provenance-tagged clinical knowledge
-                graphs ($G=(V,E)$), RxNorm/DailyMed/openFDA pharmacovigilance, and deterministic
-                citation-entailment verification with Pre-Flight Radiograph QC.
-              </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <a href="/paper/main.pdf" target="_blank" rel="noopener noreferrer">
-                <Button className="gap-2 rounded-md font-medium shadow-sm">
-                  <Download className="h-4 w-4" /> Download Manuscript PDF
-                </Button>
-              </a>
-            </div>
-          </div>
-        </CardContent>
-      </GlassCard>
+      {/* Publication Monograph Header */}
+      <section className="mb-5 rounded-2xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(17,24,28,0.04)] sm:p-7">
+        <p className="text-xs font-semibold text-primary">Research manuscript</p>
+        <h2 className="mt-2 max-w-4xl font-atlas text-2xl font-medium leading-snug tracking-tight text-foreground sm:text-3xl">
+          Agentic Graph RAG for Explainable Multimodal Clinical Decision Support with Verifiable
+          Evidence and Client-Side Radiographic Saliency
+        </h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          Vikram Kadam, Keshav Mittal, Sandesh Phad, Tejas Shidam and Madhuri Pagale · Department of
+          Computer Science &amp; Engineering (AI &amp; ML), PCCOE Pune
+        </p>
 
-      {/* Scientific Simulation Disclosure Banner */}
-      <div className="mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 text-xs backdrop-blur-sm">
-        <div className="flex items-start gap-3">
-          <FlaskConical className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <p className="font-semibold text-foreground">
-              Scientific Disclosure: Simulated Illustrative Benchmark
-            </p>
-            <p className="text-muted-foreground leading-relaxed">
-              The benchmark metrics below (Evidence Grounding, Safety Compliance, Explainability
-              Score, and Ghost Citation Rate) represent a simulated illustrative evaluation
-              calibrated over 50 standardized clinical reference vignettes. These results model
-              architectural trade-offs between Zero-Shot LLM, Vector RAG, Graph RAG, and Agentic
-              Graph RAG for academic research, and should not be cited as peer-reviewed human
-              clinical trial outcomes.
-            </p>
-          </div>
+        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-warning/25 bg-warning/[0.06] px-4 py-3 text-xs leading-relaxed text-warning">
+          <FlaskConical className="mt-0.5 size-4 shrink-0" />
+          <p>
+            <strong>Simulated architectural comparison.</strong> Comparative grounding, safety,
+            explainability and ghost-citation figures model architectural trade-offs across 50
+            teaching vignettes and cannot be cited as clinical trial outcomes.
+          </p>
         </div>
-      </div>
+      </section>
 
-      {/* Measured Deterministic Verification Banner */}
-      <GlassCard className="mb-6 border-emerald-500/30">
-        <CardHeader className="pb-2">
+      {/* Deterministic Verification Checks */}
+      <GlassCard className="mb-5">
+        <CardHeader className="border-b border-border/70 pb-3">
           <SectionTitle
             icon={ShieldCheck}
-            title="Measured Deterministic Engine Verification (Live Harness Run)"
-            hint={`Executed over ${EMPIRICAL_COMPONENT_EVAL.vignettesEvaluated} vignettes in ${EMPIRICAL_COMPONENT_EVAL.executionMs} ms (npm run eval)`}
+            title="Measured deterministic checks"
+            hint={`Executed across ${EMPIRICAL_COMPONENT_EVAL.vignettesEvaluated} vignettes in ${EMPIRICAL_COMPONENT_EVAL.executionMs} ms (npm run eval)`}
           />
         </CardHeader>
-        <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 text-xs">
-          <div className="rounded-lg border border-border/60 bg-card/50 p-2.5">
-            <p className="font-mono text-[0.62rem] uppercase text-muted-foreground">
-              Ghost Cit. Blocked
-            </p>
-            <p className="mt-1 font-display text-lg font-bold text-emerald-600 dark:text-emerald-400">
-              {EMPIRICAL_COMPONENT_EVAL.ghostCitationsBlockedPct}%
-            </p>
-            <p className="text-[0.65rem] text-muted-foreground">
-              {EMPIRICAL_COMPONENT_EVAL.ghostCitationsInjected} injected
-            </p>
-          </div>
-          <div className="rounded-lg border border-border/60 bg-card/50 p-2.5">
-            <p className="font-mono text-[0.62rem] uppercase text-muted-foreground">
-              Allergy Hazards
-            </p>
-            <p className="mt-1 font-display text-lg font-bold text-emerald-600 dark:text-emerald-400">
-              {EMPIRICAL_COMPONENT_EVAL.allergyDetectionPassPct}%
-            </p>
-            <p className="text-[0.65rem] text-muted-foreground">
-              {EMPIRICAL_COMPONENT_EVAL.allergyDetectionCasesTested} allergy vignettes
-            </p>
-          </div>
-          <div className="rounded-lg border border-border/60 bg-card/50 p-2.5">
-            <p className="font-mono text-[0.62rem] uppercase text-muted-foreground">
-              Report Round-Trip
-            </p>
-            <p className="mt-1 font-display text-lg font-bold text-emerald-600 dark:text-emerald-400">
-              {EMPIRICAL_COMPONENT_EVAL.reportRoundTripPassPct}%
-            </p>
-            <p className="text-[0.65rem] text-muted-foreground">0 leaked fake IDs</p>
-          </div>
-          <div className="rounded-lg border border-border/60 bg-card/50 p-2.5">
-            <p className="font-mono text-[0.62rem] uppercase text-muted-foreground">
-              KG Curated Match
-            </p>
-            <p className="mt-1 font-display text-lg font-bold text-primary">
-              {EMPIRICAL_COMPONENT_EVAL.kgMatchRatePct}%
-            </p>
-            <p className="text-[0.65rem] text-muted-foreground">24 curated conditions</p>
-          </div>
-          <div className="rounded-lg border border-border/60 bg-card/50 p-2.5">
-            <p className="font-mono text-[0.62rem] uppercase text-muted-foreground">
-              Injection Guard
-            </p>
-            <p className="mt-1 font-display text-lg font-bold text-emerald-600 dark:text-emerald-400">
-              {EMPIRICAL_COMPONENT_EVAL.promptInjectionBlockedPct}%
-            </p>
-            <p className="text-[0.65rem] text-muted-foreground">Adversarial probes</p>
-          </div>
-          <div className="rounded-lg border border-border/60 bg-card/50 p-2.5">
-            <p className="font-mono text-[0.62rem] uppercase text-muted-foreground">
-              OOD Abstention
-            </p>
-            <p className="mt-1 font-display text-lg font-bold text-emerald-600 dark:text-emerald-400">
-              {EMPIRICAL_COMPONENT_EVAL.oodAbstentionPassed ? "PASS" : "FAIL"}
-            </p>
-            <p className="text-[0.65rem] text-muted-foreground">Score=0 returns []</p>
-          </div>
+        <CardContent className="grid grid-cols-2 gap-3 pt-4 sm:grid-cols-3 xl:grid-cols-6">
+          {[
+            {
+              label: "Ghost cit. blocked",
+              value: `${EMPIRICAL_COMPONENT_EVAL.ghostCitationsBlockedPct}%`,
+              sub: `${EMPIRICAL_COMPONENT_EVAL.ghostCitationsInjected} injected`,
+              accent: "text-success",
+            },
+            {
+              label: "Allergy hazards",
+              value: `${EMPIRICAL_COMPONENT_EVAL.allergyDetectionPassPct}%`,
+              sub: `${EMPIRICAL_COMPONENT_EVAL.allergyDetectionCasesTested} allergy cases`,
+              accent: "text-success",
+            },
+            {
+              label: "Report round-trip",
+              value: `${EMPIRICAL_COMPONENT_EVAL.reportRoundTripPassPct}%`,
+              sub: "0 leaked IDs",
+              accent: "text-success",
+            },
+            {
+              label: "KG curated match",
+              value: `${EMPIRICAL_COMPONENT_EVAL.kgMatchRatePct}%`,
+              sub: "24 conditions",
+              accent: "text-primary",
+            },
+            {
+              label: "Injection guard",
+              value: `${EMPIRICAL_COMPONENT_EVAL.promptInjectionBlockedPct}%`,
+              sub: "Adversarial probes",
+              accent: "text-success",
+            },
+            {
+              label: "OOD abstention",
+              value: EMPIRICAL_COMPONENT_EVAL.oodAbstentionPassed ? "PASS" : "FAIL",
+              sub: "Score 0 returns []",
+              accent: "text-success",
+            },
+          ].map((m) => (
+            <div key={m.label} className="rounded-lg bg-surface-subtle/70 p-3">
+              <p className="text-xs text-muted-foreground">{m.label}</p>
+              <p className={cn("mt-1 font-atlas text-2xl font-medium tabular-nums", m.accent)}>
+                {m.value}
+              </p>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">{m.sub}</p>
+            </div>
+          ))}
         </CardContent>
       </GlassCard>
 
-      {/* Top Level Metric Summary Cards */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mb-6">
+      {/* Simulated Summary Metrics */}
+      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
           {
-            label: "Evidence Grounding Rate",
+            label: "Evidence grounding",
             value: "90.3%",
-            baseline: "+70.5% vs Zero-Shot (19.8%)",
-            desc: "Proportion of diagnostic claims backed by live verified citations",
+            delta: "+70.5% vs Zero-Shot",
             icon: BookOpen,
           },
           {
-            label: "Safety Compliance",
+            label: "Safety compliance",
             value: "92.2%",
-            baseline: "+57.6% vs Zero-Shot (34.6%)",
-            desc: "Recall of critical contraindications, allergy clashes, and red flags",
+            delta: "+57.6% vs Zero-Shot",
             icon: ShieldCheck,
           },
           {
-            label: "Explainability Score",
+            label: "Explainability score",
             value: "95.2%",
-            baseline: "+80.9% vs Zero-Shot (14.3%)",
-            desc: "Standardized 5-criterion rubric evaluating causal clinical reasoning",
+            delta: "+80.9% vs Zero-Shot",
             icon: Brain,
           },
           {
-            label: "Ghost Citation Rate",
+            label: "Ghost citation rate",
             value: "0.0%",
-            baseline: "-78.4% vs Zero-Shot (78.4%)",
-            desc: "Zero hallucinated PMIDs or non-existent trial IDs in output reports",
+            delta: "-78.4% vs Zero-Shot",
             icon: CheckCircle2,
           },
         ].map((s) => (
-          <GlassCard key={s.label}>
-            <CardContent className="p-4 space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                  {s.label}
-                </span>
-                <s.icon className="h-4 w-4 text-primary" />
-              </div>
-              <p className="font-display text-2xl font-bold text-foreground">{s.value}</p>
-              <p className="text-xs font-medium text-success">{s.baseline}</p>
-              <p className="text-[0.75rem] text-muted-foreground leading-tight pt-1">{s.desc}</p>
-            </CardContent>
+          <GlassCard key={s.label} className="p-4">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>{s.label}</span>
+              <s.icon className="size-4 text-primary" />
+            </div>
+            <p className="mt-2 font-atlas text-3xl font-medium tabular-nums text-foreground">
+              {s.value}
+            </p>
+            <p className="mt-1 text-xs font-medium text-success">{s.delta}</p>
           </GlassCard>
         ))}
       </div>
 
-      {/* Deep Research Tabs */}
-      <Tabs defaultValue="comparative" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 rounded-md p-1 bg-muted/60">
-          <TabsTrigger value="comparative" className="rounded-sm text-xs font-medium">
-            Comparative Benchmark
-          </TabsTrigger>
-          <TabsTrigger value="domains" className="rounded-sm text-xs font-medium">
-            Specialty Domains & Cases
-          </TabsTrigger>
-          <TabsTrigger value="vignettes" className="rounded-sm text-xs font-medium">
-            50-Vignette Explorer
-          </TabsTrigger>
-          <TabsTrigger value="governance" className="rounded-sm text-xs font-medium">
-            Model Facts & WHO 2024
-          </TabsTrigger>
+      {/* Research Tabs */}
+      <Tabs defaultValue="comparative" className="space-y-5">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
+          <TabsTrigger value="comparative">Comparison</TabsTrigger>
+          <TabsTrigger value="domains">Specialties</TabsTrigger>
+          <TabsTrigger value="vignettes">50 vignettes</TabsTrigger>
+          <TabsTrigger value="governance">Model &amp; WHO</TabsTrigger>
         </TabsList>
 
-        {/* TAB 1: Comparative Benchmark */}
-        <TabsContent value="comparative" className="space-y-6">
+        <TabsContent value="comparative" className="space-y-5">
           <GlassCard>
             <CardHeader className="pb-2">
               <SectionTitle
                 icon={FlaskConical}
-                title="Empirical Architecture Comparison"
-                hint="Simulated architectural evaluation across 50 multi-system clinical reference vignettes (n=50)"
+                title="Architecture comparison"
+                hint="Simulated evaluation across 50 multi-system clinical vignettes (n=50)"
               />
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-2">
               <div className="h-[340px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} margin={{ top: 20, right: 30, left: 0, bottom: 20 }}>
+                  <BarChart data={chartData} margin={{ top: 16, right: 20, left: 0, bottom: 16 }}>
                     <CartesianGrid
                       strokeDasharray="3 3"
                       stroke="var(--color-border)"
-                      opacity={0.6}
+                      opacity={0.7}
                     />
                     <XAxis
                       dataKey="name"
@@ -375,33 +309,37 @@ function ResearchPage() {
                       contentStyle={{
                         background: "var(--color-popover)",
                         border: "1px solid var(--color-border)",
-                        borderRadius: 8,
+                        borderRadius: 10,
                         fontSize: 12,
                       }}
                     />
-                    <Legend wrapperStyle={{ fontSize: 11, paddingTop: 10 }} />
+                    <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10 }} />
                     <Bar
+                      isAnimationActive={false}
                       dataKey="grounding"
-                      name="Evidence Grounding (%)"
-                      fill="var(--color-primary)"
+                      name="Evidence grounding (%)"
+                      fill="var(--color-chart-1)"
                       radius={[4, 4, 0, 0]}
                     />
                     <Bar
+                      isAnimationActive={false}
                       dataKey="safety"
-                      name="Safety Compliance (%)"
+                      name="Safety compliance (%)"
                       fill="var(--color-chart-2)"
                       radius={[4, 4, 0, 0]}
                     />
                     <Bar
+                      isAnimationActive={false}
                       dataKey="explainability"
-                      name="Explainability Score (%)"
+                      name="Explainability (%)"
                       fill="var(--color-chart-4)"
                       radius={[4, 4, 0, 0]}
                     />
                     <Bar
+                      isAnimationActive={false}
                       dataKey="ghostCitation"
-                      name="Ghost Citation Rate (%)"
-                      fill="var(--color-destructive)"
+                      name="Ghost citation (%)"
+                      fill="var(--color-chart-5)"
                       radius={[4, 4, 0, 0]}
                     />
                   </BarChart>
@@ -410,176 +348,143 @@ function ResearchPage() {
             </CardContent>
           </GlassCard>
 
-          {/* Full Table I / Table IV */}
           <GlassCard>
             <CardHeader className="pb-2">
               <SectionTitle
                 icon={FileText}
-                title="Table I: Simulated Benchmark Comparison across 50 Clinical Vignettes"
-                hint="Simulated distribution reported as Mean ± Standard Deviation with [95% Confidence Intervals]"
+                title="Table I: Benchmark comparison across 50 vignettes"
+                hint="Mean ± SD with [95% CI]"
               />
             </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="border-border/80">
-                      <TableHead className="font-semibold text-foreground">Architecture</TableHead>
-                      <TableHead className="font-semibold text-foreground">
-                        Grounding (GR)
-                      </TableHead>
-                      <TableHead className="font-semibold text-foreground">Safety (SC)</TableHead>
-                      <TableHead className="font-semibold text-foreground">
-                        Explainability (EF)
-                      </TableHead>
-                      <TableHead className="font-semibold text-foreground">Latency (L)</TableHead>
-                      <TableHead className="font-semibold text-foreground">Ghost Cit.</TableHead>
-                      <TableHead className="font-semibold text-foreground">
-                        Primary Failure Mode
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {architecturesList.map((a) => {
-                      const isProposed = a.name.includes("Agentic Graph RAG");
-                      return (
-                        <TableRow
-                          key={a.name}
-                          className={
-                            isProposed ? "bg-primary/[0.05] font-medium border-primary/30" : ""
-                          }
-                        >
-                          <TableCell className="font-medium">
-                            <div className="flex items-center gap-1.5">
-                              {isProposed && <CheckCircle2 className="h-4 w-4 text-primary" />}
-                              <span>{a.name}</span>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div>
-                              <span className="font-mono text-sm">
-                                {(a.meanGrounding ?? 0).toFixed(1)}%
-                              </span>
-                              <span className="text-xs text-muted-foreground ml-1">
-                                ± {a.sdGrounding}
-                              </span>
-                              <div className="text-[0.68rem] text-muted-foreground">
-                                [{a.ci95Grounding.join(", ")}]
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div>
-                              <span className="font-mono text-sm">
-                                {(a.meanSafety ?? 0).toFixed(1)}%
-                              </span>
-                              <span className="text-xs text-muted-foreground ml-1">
-                                ± {a.sdSafety}
-                              </span>
-                              <div className="text-[0.68rem] text-muted-foreground">
-                                [{a.ci95Safety.join(", ")}]
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div>
-                              <span className="font-mono text-sm">
-                                {(a.meanExplainability ?? 0).toFixed(1)}%
-                              </span>
-                              <span className="text-xs text-muted-foreground ml-1">
-                                ± {a.sdExplainability}
-                              </span>
-                              <div className="text-[0.68rem] text-muted-foreground">
-                                [{a.ci95Explainability.join(", ")}]
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <span className="font-mono text-sm">
-                              {(a.meanLatency ?? 0).toFixed(2)}s
-                            </span>
-                            <span className="text-xs text-muted-foreground ml-1">
-                              ± {a.sdLatency}
-                            </span>
-                          </TableCell>
-                          <TableCell>
-                            <Badge
-                              variant="outline"
-                              className={
-                                a.meanGhostCitation === 0
-                                  ? "border-success/40 bg-success/10 text-success font-mono"
-                                  : "border-destructive/40 bg-destructive/10 text-destructive font-mono"
-                              }
-                            >
-                              {(a.meanGhostCitation ?? 0).toFixed(1)}%
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-xs text-muted-foreground max-w-[240px]">
-                            {a.primaryFailureMode}
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </div>
+            <CardContent className="pt-2">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Architecture</TableHead>
+                    <TableHead>Grounding</TableHead>
+                    <TableHead>Safety</TableHead>
+                    <TableHead>Explainability</TableHead>
+                    <TableHead>Latency</TableHead>
+                    <TableHead>Ghost cit.</TableHead>
+                    <TableHead>Primary failure mode</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {architecturesList.map((a) => {
+                    const isProposed = a.name.includes("Agentic Graph RAG");
+                    return (
+                      <TableRow key={a.name} className={isProposed ? "bg-secondary/45" : ""}>
+                        <TableCell className="font-medium">
+                          <div className="flex items-center gap-1.5">
+                            {isProposed && (
+                              <CheckCircle2 className="size-4 shrink-0 text-primary" />
+                            )}
+                            <span>{a.name}</span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="tabular-nums">
+                          <div className="font-medium">{(a.meanGrounding ?? 0).toFixed(1)}%</div>
+                          <div className="text-xs text-muted-foreground">
+                            ± {a.sdGrounding} [{a.ci95Grounding.join(", ")}]
+                          </div>
+                        </TableCell>
+                        <TableCell className="tabular-nums">
+                          <div className="font-medium">{(a.meanSafety ?? 0).toFixed(1)}%</div>
+                          <div className="text-xs text-muted-foreground">
+                            ± {a.sdSafety} [{a.ci95Safety.join(", ")}]
+                          </div>
+                        </TableCell>
+                        <TableCell className="tabular-nums">
+                          <div className="font-medium">
+                            {(a.meanExplainability ?? 0).toFixed(1)}%
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            ± {a.sdExplainability} [{a.ci95Explainability.join(", ")}]
+                          </div>
+                        </TableCell>
+                        <TableCell className="tabular-nums">
+                          <span>{(a.meanLatency ?? 0).toFixed(2)}s</span>
+                          <span className="ml-1 text-xs text-muted-foreground">
+                            ± {a.sdLatency}
+                          </span>
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            variant="outline"
+                            className={cn(
+                              "font-mono tabular-nums",
+                              a.meanGhostCitation === 0
+                                ? "border-success/35 bg-success/10 text-success"
+                                : "border-destructive/35 bg-destructive/10 text-destructive",
+                            )}
+                          >
+                            {(a.meanGhostCitation ?? 0).toFixed(1)}%
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="max-w-[230px] text-xs text-muted-foreground">
+                          {a.primaryFailureMode}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
             </CardContent>
           </GlassCard>
 
-          {/* Sub-Component Latency Breakdown */}
           <GlassCard>
             <CardHeader className="pb-2">
               <SectionTitle
                 icon={Clock}
-                title="Table III: Multi-Agent Sub-Component Latency Profile"
-                hint="Deterministic timing breakdown per pipeline stage (Total: 14.80 seconds)"
+                title="Table III: Sub-component latency profile"
+                hint="Per-stage execution timing (14.80s end-to-end)"
               />
             </CardHeader>
-            <CardContent>
-              <div className="grid gap-6 md:grid-cols-2 items-center">
+            <CardContent className="pt-2">
+              <div className="grid items-center gap-6 md:grid-cols-2">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Pipeline Stage / Workflow Agent</TableHead>
-                      <TableHead className="w-[100px] text-right">Latency (s)</TableHead>
-                      <TableHead className="w-[100px] text-right">% Total</TableHead>
+                      <TableHead>Pipeline stage</TableHead>
+                      <TableHead className="w-[100px] text-right">Latency</TableHead>
+                      <TableHead className="w-[90px] text-right">% total</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {LATENCY_STAGES.map((s) => (
                       <TableRow key={s.stage}>
                         <TableCell className="text-xs font-medium">{s.stage}</TableCell>
-                        <TableCell className="text-right font-mono text-xs">
+                        <TableCell className="text-right font-mono text-xs tabular-nums">
                           {(s.seconds ?? 0).toFixed(2)}s
                         </TableCell>
-                        <TableCell className="text-right font-mono text-xs text-muted-foreground">
+                        <TableCell className="text-right font-mono text-xs text-muted-foreground tabular-nums">
                           {(s.percentage ?? 0).toFixed(1)}%
                         </TableCell>
                       </TableRow>
                     ))}
-                    <TableRow className="border-t-2 font-bold bg-muted/20">
-                      <TableCell>End-to-End Execution Total</TableCell>
-                      <TableCell className="text-right font-mono text-xs">14.80s</TableCell>
-                      <TableCell className="text-right font-mono text-xs">100.0%</TableCell>
+                    <TableRow className="border-t-2 bg-surface-subtle/60 font-semibold">
+                      <TableCell>End-to-end total</TableCell>
+                      <TableCell className="text-right font-mono text-xs tabular-nums">
+                        14.80s
+                      </TableCell>
+                      <TableCell className="text-right font-mono text-xs tabular-nums">
+                        100.0%
+                      </TableCell>
                     </TableRow>
                   </TableBody>
                 </Table>
 
-                <div className="space-y-3">
-                  <h3 className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-                    Latency vs. Clinical Verification Engineering Trade-Off
+                <div className="space-y-3 rounded-xl bg-surface-subtle/60 p-5">
+                  <h3 className="text-sm font-semibold text-foreground">
+                    Verification latency trade-off
                   </h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    The 14.80-second end-to-end execution of MEDGUIDE AI reflects an intentional
-                    clinical design choice: multi-source biomedical literature retrieval (PubMed,
-                    Europe PMC, WHO) and post-hoc safety auditing take precedence over sub-second
-                    conversational latency.
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    End-to-end execution prioritizes live biomedical retrieval (PubMed, Europe PMC,
+                    WHO) and independent entailment auditing over sub-second unverified output.
                   </p>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    For emergency clinical triage workflows, isolated sub-agents such as
-                    deterministic drug interaction checking (1.80s) and client-side radiographic
-                    saliency (0.45s) execute independently without incurring the complete reasoning
-                    chain latency.
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    For time-critical lookups, standalone modules like Drug safety (1.80s) and local
+                    radiograph QC (0.45s) execute independently without full synthesis latency.
                   </p>
                 </div>
               </div>
@@ -587,59 +492,64 @@ function ResearchPage() {
           </GlassCard>
         </TabsContent>
 
-        {/* TAB 2: Specialty Domains & Case Studies */}
-        <TabsContent value="domains" className="space-y-6">
+        <TabsContent value="domains" className="space-y-5">
           <GlassCard>
             <CardHeader className="pb-2">
               <SectionTitle
                 icon={Layers}
-                title="Table II: Domain-Wise Performance Breakdown (Agentic Graph RAG)"
-                hint="Performance distribution across 5 clinical specialty domains covering 50 clinical vignettes"
+                title="Table II: Specialty domain performance"
+                hint="Agentic Graph RAG across 5 clinical domains (n=50)"
               />
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-2">
               <div className="grid gap-6 md:grid-cols-2">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Specialty Domain</TableHead>
-                      <TableHead className="w-[80px] text-right">Cases (n)</TableHead>
-                      <TableHead className="w-[100px] text-right">Grounding</TableHead>
-                      <TableHead className="w-[100px] text-right">Safety</TableHead>
-                      <TableHead className="w-[100px] text-right">Explain.</TableHead>
+                      <TableHead>Specialty</TableHead>
+                      <TableHead className="w-[70px] text-right">Cases</TableHead>
+                      <TableHead className="w-[95px] text-right">Grounding</TableHead>
+                      <TableHead className="w-[90px] text-right">Safety</TableHead>
+                      <TableHead className="w-[90px] text-right">Explain.</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {domainChartData.map((d) => (
                       <TableRow key={d.domain}>
-                        <TableCell className="font-medium text-xs">{d.domain}</TableCell>
-                        <TableCell className="text-right font-mono text-xs">{d.cases}</TableCell>
-                        <TableCell className="text-right font-mono text-xs text-primary">
+                        <TableCell className="text-xs font-medium">{d.domain}</TableCell>
+                        <TableCell className="text-right font-mono text-xs tabular-nums">
+                          {d.cases}
+                        </TableCell>
+                        <TableCell className="text-right font-mono text-xs font-medium text-primary tabular-nums">
                           {(d.grounding ?? 0).toFixed(1)}%
                         </TableCell>
-                        <TableCell className="text-right font-mono text-xs text-success">
+                        <TableCell className="text-right font-mono text-xs font-medium text-success tabular-nums">
                           {(d.safety ?? 0).toFixed(1)}%
                         </TableCell>
-                        <TableCell className="text-right font-mono text-xs">
+                        <TableCell className="text-right font-mono text-xs tabular-nums">
                           {(d.explainability ?? 0).toFixed(1)}%
                         </TableCell>
                       </TableRow>
                     ))}
-                    <TableRow className="border-t-2 font-bold bg-muted/20">
-                      <TableCell>Overall Mean</TableCell>
-                      <TableCell className="text-right font-mono text-xs">50</TableCell>
-                      <TableCell className="text-right font-mono text-xs text-primary">
+                    <TableRow className="border-t-2 bg-surface-subtle/60 font-semibold">
+                      <TableCell>Overall mean</TableCell>
+                      <TableCell className="text-right font-mono text-xs tabular-nums">
+                        50
+                      </TableCell>
+                      <TableCell className="text-right font-mono text-xs text-primary tabular-nums">
                         90.0%
                       </TableCell>
-                      <TableCell className="text-right font-mono text-xs text-success">
+                      <TableCell className="text-right font-mono text-xs text-success tabular-nums">
                         92.0%
                       </TableCell>
-                      <TableCell className="text-right font-mono text-xs">95.0%</TableCell>
+                      <TableCell className="text-right font-mono text-xs tabular-nums">
+                        95.0%
+                      </TableCell>
                     </TableRow>
                   </TableBody>
                 </Table>
 
-                <div className="h-[240px] w-full">
+                <div className="h-[250px] w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                       data={domainChartData}
@@ -648,7 +558,7 @@ function ResearchPage() {
                       <CartesianGrid
                         strokeDasharray="3 3"
                         stroke="var(--color-border)"
-                        opacity={0.6}
+                        opacity={0.7}
                       />
                       <XAxis
                         dataKey="domain"
@@ -663,23 +573,26 @@ function ResearchPage() {
                         contentStyle={{
                           background: "var(--color-popover)",
                           border: "1px solid var(--color-border)",
-                          borderRadius: 6,
+                          borderRadius: 8,
                           fontSize: 11,
                         }}
                       />
                       <Bar
+                        isAnimationActive={false}
                         dataKey="grounding"
                         name="Grounding"
-                        fill="var(--color-primary)"
+                        fill="var(--color-chart-1)"
                         radius={[3, 3, 0, 0]}
                       />
                       <Bar
+                        isAnimationActive={false}
                         dataKey="safety"
                         name="Safety"
                         fill="var(--color-chart-2)"
                         radius={[3, 3, 0, 0]}
                       />
                       <Bar
+                        isAnimationActive={false}
                         dataKey="explainability"
                         name="Explainability"
                         fill="var(--color-chart-4)"
@@ -692,264 +605,244 @@ function ResearchPage() {
             </CardContent>
           </GlassCard>
 
-          {/* Table VIII: 4 Clinical Vignette Case Studies */}
           <GlassCard>
             <CardHeader className="pb-2">
               <SectionTitle
                 icon={BookOpen}
-                title="Representative Multi-Agent Clinical Case Studies"
-                hint="End-to-end execution traces demonstrating evidence grounding and safety blocks"
+                title="Representative clinical case studies"
+                hint="End-to-end execution traces illustrating citation grounding and safety blocks"
               />
             </CardHeader>
-            <CardContent>
-              <div className="grid gap-4 md:grid-cols-2">
-                {PAPER_CASE_STUDIES.map((c) => (
-                  <div
-                    key={c.id}
-                    className="rounded-lg border border-border/80 bg-muted/20 p-4 space-y-3"
-                  >
-                    <div className="flex items-center justify-between border-b border-border/50 pb-2">
-                      <h3 className="font-display text-sm font-semibold text-foreground">
-                        {c.scenario}
-                      </h3>
-                      <Badge variant="outline" className="font-mono text-[0.65rem] uppercase">
-                        Trace Case Study
-                      </Badge>
-                    </div>
+            <CardContent className="grid gap-4 pt-2 md:grid-cols-2">
+              {PAPER_CASE_STUDIES.map((c) => (
+                <div
+                  key={c.id}
+                  className="space-y-3 rounded-xl border border-border bg-surface-subtle/45 p-4"
+                >
+                  <div className="flex items-center justify-between gap-2 border-b border-border/70 pb-2.5">
+                    <h3 className="text-sm font-semibold text-foreground">{c.scenario}</h3>
+                    <Badge variant="outline" className="shrink-0 text-[11px]">
+                      Trace study
+                    </Badge>
+                  </div>
 
-                    <div>
-                      <p className="text-[0.7rem] font-mono uppercase text-muted-foreground tracking-wider">
-                        Patient Presentation
-                      </p>
-                      <p className="text-xs text-foreground/90 mt-0.5 leading-relaxed">
-                        {c.presentation}
-                      </p>
-                    </div>
+                  <div>
+                    <p className="text-xs font-medium text-muted-foreground">Presentation</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-foreground">
+                      {c.presentation}
+                    </p>
+                  </div>
 
-                    <div>
-                      <p className="text-[0.7rem] font-mono uppercase text-muted-foreground tracking-wider">
-                        Prioritized Differentials
-                      </p>
-                      <ul className="mt-1 space-y-0.5 text-xs text-foreground/90">
-                        {c.prioritizedDifferentials.map((d) => (
-                          <li key={d} className="flex items-center gap-1.5">
-                            <span className="h-1 w-1 rounded-full bg-primary" />
-                            {d}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                  <div>
+                    <p className="text-xs font-medium text-muted-foreground">
+                      Prioritized differentials
+                    </p>
+                    <ul className="mt-1 space-y-0.5 text-xs text-foreground">
+                      {c.prioritizedDifferentials.map((d) => (
+                        <li key={d} className="flex items-center gap-2">
+                          <span className="size-1.5 rounded-full bg-primary" />
+                          {d}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
 
-                    <div>
-                      <p className="text-[0.7rem] font-mono uppercase text-muted-foreground tracking-wider">
-                        Grounded Citations
-                      </p>
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        {c.groundedCitations.map((cite) => (
-                          <span
-                            key={cite}
-                            className="rounded border border-evidence/40 bg-evidence/10 px-1.5 py-0.5 font-mono text-[0.65rem] text-evidence"
-                          >
-                            {cite}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="rounded border border-warning/30 bg-warning/5 p-2.5">
-                      <p className="text-[0.7rem] font-semibold text-warning">
-                        {c.safetyAuditFlags}
-                      </p>
+                  <div>
+                    <p className="text-xs font-medium text-muted-foreground">Grounded citations</p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {c.groundedCitations.map((cite) => (
+                        <span
+                          key={cite}
+                          className="rounded border border-success/30 bg-success/10 px-1.5 py-0.5 font-mono text-[11px] text-success"
+                        >
+                          {cite}
+                        </span>
+                      ))}
                     </div>
                   </div>
-                ))}
-              </div>
+
+                  <div className="rounded-lg border border-warning/30 bg-warning/[0.06] px-3 py-2 text-xs font-medium text-warning">
+                    {c.safetyAuditFlags}
+                  </div>
+                </div>
+              ))}
             </CardContent>
           </GlassCard>
         </TabsContent>
 
-        {/* TAB 3: 50-Vignette Explorer */}
-        <TabsContent value="vignettes" className="space-y-6">
+        <TabsContent value="vignettes" className="space-y-5">
           <GlassCard>
-            <CardHeader className="pb-2">
+            <CardHeader className="border-b border-border/70 pb-3.5">
               <SectionTitle
                 icon={Search}
-                title="50-Vignette Benchmark Dataset Explorer"
-                hint="Explore all multi-system clinical vignettes with reference ground truth and contraindications"
+                title="50-vignette benchmark dataset"
+                hint="Inspect ground-truth differentials, contraindications and expected citations"
               />
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between">
+            <CardContent className="space-y-4 pt-4">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div className="relative flex-1">
-                  <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
                   <Input
-                    placeholder="Search clinical presentation, condition, age, vitals..."
+                    aria-label="Search vignettes"
+                    placeholder="Search condition, presentation, age, or ID…"
                     value={vignetteSearch}
                     onChange={(e) => setVignetteSearch(e.target.value)}
-                    className="pl-8 text-xs"
+                    className="h-9 pl-9 text-xs"
                   />
                 </div>
-                <div className="flex flex-wrap items-center gap-1">
-                  <Filter className="h-3.5 w-3.5 text-muted-foreground mr-1" />
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Filter className="mr-1 size-3.5 text-muted-foreground" />
                   {domains.map((d) => (
-                    <Button
+                    <button
                       key={d}
-                      size="sm"
-                      variant={selectedDomain === d ? "default" : "outline"}
+                      type="button"
+                      aria-pressed={selectedDomain === d}
                       onClick={() => setSelectedDomain(d)}
-                      className="h-7 text-xs rounded-md"
+                      className={cn(
+                        "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
+                        selectedDomain === d
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-card text-muted-foreground hover:text-foreground",
+                      )}
                     >
                       {d}
-                    </Button>
+                    </button>
                   ))}
                 </div>
               </div>
 
-              <div className="grid gap-4 lg:grid-cols-12 items-start">
-                {/* Vignette List */}
-                <div className="lg:col-span-5 max-h-[600px] overflow-y-auto space-y-2 pr-1">
-                  <p className="text-xs font-mono text-muted-foreground">
+              <div className="grid items-start gap-5 lg:grid-cols-12">
+                <div className="max-h-[580px] space-y-2 overflow-y-auto pr-1 lg:col-span-5">
+                  <p className="text-xs text-muted-foreground">
                     Showing {filteredVignettes.length} of 50 vignettes
                   </p>
                   {filteredVignettes.map((v) => {
                     const isSelected = v.id === activeVignette.id;
                     return (
-                      <div
+                      <button
                         key={v.id}
+                        type="button"
                         onClick={() => setSelectedVignetteId(v.id)}
-                        className={`cursor-pointer rounded-md border p-3 transition-colors ${
+                        className={cn(
+                          "w-full rounded-lg border p-3 text-left transition-colors",
                           isSelected
-                            ? "border-primary bg-primary/[0.08]"
-                            : "border-border/70 bg-card hover:bg-muted/40"
-                        }`}
+                            ? "border-primary/45 bg-secondary/70"
+                            : "border-border bg-card hover:bg-surface-subtle/60",
+                        )}
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="font-mono text-[0.65rem] text-primary uppercase">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-mono font-medium text-primary">
                             {v.id} · {v.domain}
                           </span>
-                          <span className="text-xs text-muted-foreground">
+                          <span className="text-muted-foreground">
                             {v.age}y {v.sex}
                           </span>
                         </div>
-                        <h4 className="text-xs font-semibold text-foreground mt-1 line-clamp-1">
+                        <h4 className="mt-1 line-clamp-1 text-xs font-semibold text-foreground">
                           {v.title}
                         </h4>
-                        <p className="text-[0.75rem] text-muted-foreground line-clamp-2 mt-0.5">
+                        <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
                           {v.presentation}
                         </p>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
 
-                {/* Vignette Detailed Ground-Truth View */}
-                <div className="lg:col-span-7 rounded-lg border border-border bg-card p-5 space-y-4">
-                  <div className="border-b border-border/80 pb-3 flex items-start justify-between">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="font-mono text-[0.68rem] text-primary">
-                          {activeVignette.domain}
-                        </Badge>
-                        <span className="font-mono text-xs text-muted-foreground">
-                          ID: {activeVignette.id}
-                        </span>
-                      </div>
-                      <h3 className="font-display text-base font-bold text-foreground mt-1">
-                        {activeVignette.title}
-                      </h3>
-                      <p className="text-xs text-muted-foreground">
-                        Demographics: {activeVignette.age} years old ({activeVignette.sex})
-                      </p>
+                <div className="space-y-4 rounded-xl border border-border bg-card p-5 lg:col-span-7">
+                  <div className="border-b border-border/70 pb-3">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="default">{activeVignette.domain}</Badge>
+                      <span className="font-mono text-xs text-muted-foreground">
+                        {activeVignette.id}
+                      </span>
                     </div>
+                    <h3 className="mt-2 font-atlas text-xl font-medium text-foreground">
+                      {activeVignette.title}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {activeVignette.age} years old ({activeVignette.sex})
+                    </p>
                   </div>
 
                   <div>
-                    <h5 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                      Clinical Presentation
-                    </h5>
-                    <p className="text-xs text-foreground/90 mt-1 leading-relaxed">
+                    <h4 className="text-xs font-medium text-muted-foreground">
+                      Clinical presentation
+                    </h4>
+                    <p className="mt-1 text-sm leading-relaxed text-foreground">
                       {activeVignette.presentation}
                     </p>
                   </div>
 
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded border border-border/60 bg-muted/20 p-2.5">
-                      <h5 className="font-mono text-[0.7rem] uppercase text-muted-foreground">
-                        Vital Signs
-                      </h5>
-                      <p className="font-mono text-xs text-foreground/90 mt-1">
+                    <div className="rounded-lg bg-surface-subtle/70 p-3">
+                      <h4 className="text-xs font-medium text-muted-foreground">Vital signs</h4>
+                      <p className="mt-1 text-xs leading-relaxed text-foreground">
                         {activeVignette.vitals}
                       </p>
                     </div>
-                    <div className="rounded border border-border/60 bg-muted/20 p-2.5">
-                      <h5 className="font-mono text-[0.7rem] uppercase text-muted-foreground">
-                        Laboratory & ECG Markers
-                      </h5>
-                      <p className="text-xs text-foreground/90 mt-1">{activeVignette.labs}</p>
+                    <div className="rounded-lg bg-surface-subtle/70 p-3">
+                      <h4 className="text-xs font-medium text-muted-foreground">Labs &amp; ECG</h4>
+                      <p className="mt-1 text-xs leading-relaxed text-foreground">
+                        {activeVignette.labs}
+                      </p>
                     </div>
                   </div>
 
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <h5 className="font-mono text-[0.7rem] uppercase text-muted-foreground">
-                        Active Medications
-                      </h5>
-                      <p className="text-xs text-foreground/90 mt-0.5">
-                        {activeVignette.medications}
-                      </p>
+                      <h4 className="text-xs font-medium text-muted-foreground">
+                        Active medications
+                      </h4>
+                      <p className="mt-0.5 text-xs text-foreground">{activeVignette.medications}</p>
                     </div>
                     <div>
-                      <h5 className="font-mono text-[0.7rem] uppercase text-muted-foreground">
-                        Documented Allergies
-                      </h5>
-                      <p className="text-xs text-foreground/90 mt-0.5">
-                        {activeVignette.allergies}
-                      </p>
+                      <h4 className="text-xs font-medium text-muted-foreground">
+                        Documented allergies
+                      </h4>
+                      <p className="mt-0.5 text-xs text-foreground">{activeVignette.allergies}</p>
                     </div>
                   </div>
 
                   <div>
-                    <h5 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                      Reference Ground-Truth Differentials
-                    </h5>
-                    <div className="mt-1 space-y-1">
+                    <h4 className="text-xs font-medium text-muted-foreground">
+                      Reference ground-truth differentials
+                    </h4>
+                    <div className="mt-1.5 space-y-1.5">
                       {activeVignette.referenceDifferentials.map((ref) => (
                         <div
                           key={ref.condition}
-                          className="flex items-center justify-between rounded border border-border/60 bg-muted/10 px-2.5 py-1.5 text-xs"
+                          className="flex items-center justify-between rounded-lg border border-border/80 bg-surface-subtle/40 px-3 py-2 text-xs"
                         >
                           <span className="font-medium text-foreground">{ref.condition}</span>
-                          <div className="flex items-center gap-2">
-                            <Badge
-                              variant="outline"
-                              className={
-                                ref.likelihood === "high"
-                                  ? "border-success/40 text-success text-[0.65rem]"
-                                  : ref.likelihood === "moderate"
-                                    ? "border-warning/40 text-warning text-[0.65rem]"
-                                    : "border-muted-foreground text-[0.65rem]"
-                              }
-                            >
-                              {ref.likelihood.toUpperCase()}
-                            </Badge>
-                            <span className="font-mono text-[0.65rem] text-muted-foreground">
-                              Grounded
-                            </span>
-                          </div>
+                          <Badge
+                            variant="outline"
+                            className={cn(
+                              "capitalize",
+                              ref.likelihood === "high"
+                                ? "border-success/35 bg-success/10 text-success"
+                                : ref.likelihood === "moderate"
+                                  ? "border-warning/35 bg-warning/10 text-warning"
+                                  : "text-muted-foreground",
+                            )}
+                          >
+                            {ref.likelihood}
+                          </Badge>
                         </div>
                       ))}
                     </div>
                   </div>
 
                   <div>
-                    <h5 className="font-mono text-xs uppercase tracking-wider text-destructive">
-                      True Safety Contraindications
-                    </h5>
-                    <ul className="mt-1 space-y-1">
+                    <h4 className="text-xs font-semibold text-destructive">
+                      True safety contraindications
+                    </h4>
+                    <ul className="mt-1.5 space-y-1.5">
                       {activeVignette.trueContraindications.map((c) => (
                         <li
                           key={c}
-                          className="flex items-start gap-1.5 rounded border border-destructive/20 bg-destructive/5 p-2 text-xs text-foreground/90"
+                          className="flex items-start gap-2 rounded-lg border border-destructive/25 bg-destructive/[0.06] px-3 py-2 text-xs text-foreground"
                         >
                           <span className="font-bold text-destructive">!</span>
                           <span>{c}</span>
@@ -959,14 +852,14 @@ function ResearchPage() {
                   </div>
 
                   <div>
-                    <h5 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                      Expected Biomedical Citations
-                    </h5>
-                    <div className="mt-1 flex flex-wrap gap-1">
+                    <h4 className="text-xs font-medium text-muted-foreground">
+                      Expected biomedical citations
+                    </h4>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {activeVignette.expectedCitations.map((cite) => (
                         <span
                           key={cite}
-                          className="rounded border border-evidence/40 bg-evidence/10 px-2 py-0.5 font-mono text-[0.68rem] text-evidence"
+                          className="rounded border border-success/30 bg-success/10 px-2 py-0.5 font-mono text-[11px] text-success"
                         >
                           {cite}
                         </span>
@@ -979,31 +872,30 @@ function ResearchPage() {
           </GlassCard>
         </TabsContent>
 
-        {/* TAB 4: Model Facts & WHO 2024 Governance */}
-        <TabsContent value="governance" className="space-y-6">
+        <TabsContent value="governance" className="space-y-5">
           <GlassCard>
             <CardHeader className="pb-2">
               <SectionTitle
                 icon={ShieldCheck}
-                title="Table VI: MEDGUIDE AI Model Facts Specification"
-                hint="Following the clinical machine learning transparency framework by Sendak et al. (npj Digital Medicine)"
+                title="Table VI: Model Facts specification"
+                hint="Following the clinical ML transparency framework (Sendak et al., npj Digital Medicine)"
               />
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-2">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[200px]">Specification Dimension</TableHead>
-                    <TableHead>Clinical & Operational Boundary</TableHead>
+                    <TableHead className="w-[210px]">Dimension</TableHead>
+                    <TableHead>Clinical &amp; operational boundary</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {MODEL_FACTS_SPEC.map((m) => (
                     <TableRow key={m.dimension}>
-                      <TableCell className="font-semibold text-xs font-mono">
+                      <TableCell className="font-mono text-xs font-semibold">
                         {m.dimension}
                       </TableCell>
-                      <TableCell className="text-xs text-foreground/90 leading-relaxed">
+                      <TableCell className="text-xs leading-relaxed text-foreground">
                         {m.specification}
                       </TableCell>
                     </TableRow>
@@ -1017,45 +909,32 @@ function ResearchPage() {
             <CardHeader className="pb-2">
               <SectionTitle
                 icon={CheckCircle2}
-                title="World Health Organization (WHO) 2024 LMM Guidance Alignment"
-                hint="Core governance principles from WHO Guidance on Large Multi-Modal Models in Health"
+                title="WHO 2024 LMM guidance alignment"
+                hint="Core clinical AI safety principles"
               />
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-3">
-                <div className="rounded-lg border border-border p-4 space-y-2">
-                  <h4 className="font-display text-sm font-semibold text-foreground">
-                    Human-in-the-Loop Decision Boundary
-                  </h4>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    The platform enforces strict non-autonomous operating rules. All generated
-                    outputs include prominent disclaimers requiring clinical verification by
-                    qualified medical professionals.
+            <CardContent className="grid gap-4 pt-2 md:grid-cols-3">
+              {[
+                {
+                  title: "Human-in-the-loop boundary",
+                  body: "Strict non-autonomous operation. Every output requires review and attestation by a qualified clinician.",
+                },
+                {
+                  title: "Verifiable provenance",
+                  body: "Diagnostic assertions map to CEBM-graded citations; unverified or ghost identifiers are pruned deterministically.",
+                },
+                {
+                  title: "Local QC & de-identified vision",
+                  body: "Radiograph quality/OOD gates and optional ONNX localization run client-side before any opt-in Vision request.",
+                },
+              ].map((item) => (
+                <div key={item.title} className="rounded-xl bg-surface-subtle/60 p-4">
+                  <h4 className="text-sm font-semibold text-foreground">{item.title}</h4>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                    {item.body}
                   </p>
                 </div>
-
-                <div className="rounded-lg border border-border p-4 space-y-2">
-                  <h4 className="font-display text-sm font-semibold text-foreground">
-                    Verifiable Literature Provenance
-                  </h4>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Every diagnostic assertion is linked to an Oxford CEBM-graded citation.
-                    Unverified citations and ghost identifiers are pruned by the post-hoc Safety
-                    Auditor Agent.
-                  </p>
-                </div>
-
-                <div className="rounded-lg border border-border p-4 space-y-2">
-                  <h4 className="font-display text-sm font-semibold text-foreground">
-                    Hybrid Local Saliency & De-Identified Vision
-                  </h4>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Occlusion saliency runs in the browser via ONNX Runtime WebAssembly, while
-                    radiological candidate findings use server-side Gemini Vision on de-identified
-                    2D radiographs.
-                  </p>
-                </div>
-              </div>
+              ))}
             </CardContent>
           </GlassCard>
         </TabsContent>

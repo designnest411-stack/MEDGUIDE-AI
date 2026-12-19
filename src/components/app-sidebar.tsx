@@ -1,193 +1,178 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   Activity,
-  Brain,
+  BookOpen,
   FileText,
   FlaskConical,
-  GitBranch,
-  Image as ImageIcon,
+  Network,
+  ScanLine,
   LayoutDashboard,
-  Library,
   Microscope,
-  MessageSquareText,
+  MessagesSquare,
   Pill,
   ScanEye,
-  Settings as SettingsIcon,
+  Settings,
   Stethoscope,
-  Timer,
-  UserRound,
+  History,
+  UsersRound,
+  X,
 } from "lucide-react";
-
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
+  SidebarFooter,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { Badge } from "@/components/ui/badge";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { Brand } from "./brand";
+import { auth } from "@/lib/firebase";
+import { cn } from "@/lib/utils";
 
-const clinical = [
-  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-  { title: "Case Workbench", url: "/consultation", icon: Stethoscope },
-  { title: "Patients", url: "/patient", icon: UserRound },
-  { title: "Timeline", url: "/timeline", icon: Timer },
-];
-
-const intelligence = [
-  { title: "Literature Search", url: "/literature", icon: Library },
-  { title: "Drug Reconciliation", url: "/drugs", icon: Pill },
-  { title: "Chest Radiograph", url: "/imaging", icon: ImageIcon },
-  { title: "Knowledge Graph", url: "/graph", icon: GitBranch },
-  { title: "Reference Cases", url: "/cases", icon: Microscope },
-];
-
-const insight = [
-  { title: "Agent Telemetry", url: "/pipeline", icon: Activity },
-  { title: "Audit Trail", url: "/explainability", icon: ScanEye },
-  { title: "Report Center", url: "/reports", icon: FileText },
-  { title: "Research Eval", url: "/research", icon: FlaskConical },
-  { title: "Ask MedGuide", url: "/assistant", icon: MessageSquareText },
-  { title: "Settings", url: "/settings", icon: SettingsIcon },
-];
+const sections = [
+  {
+    title: "Workspace",
+    links: [
+      ["Dashboard", "/dashboard", LayoutDashboard],
+      ["Case workbench", "/consultation", Stethoscope],
+      ["Patients", "/patient", UsersRound],
+      ["Timeline", "/timeline", History],
+      ["Reports", "/reports", FileText],
+    ],
+  },
+  {
+    title: "Clinical tools",
+    links: [
+      ["Literature search", "/literature", BookOpen],
+      ["Drug safety", "/drugs", Pill],
+      ["Chest X-ray", "/imaging", ScanLine],
+      ["Knowledge graph", "/graph", Network],
+      ["Reference cases", "/cases", Microscope],
+    ],
+  },
+  {
+    title: "Review",
+    links: [
+      ["Agent activity", "/pipeline", Activity],
+      ["Evidence audit", "/explainability", ScanEye],
+      ["Research", "/research", FlaskConical],
+      ["Ask MedGuide", "/assistant", MessagesSquare],
+    ],
+  },
+] as const;
 
 export function AppSidebar() {
   const { state, isMobile, setOpenMobile } = useSidebar();
-  const collapsed = state === "collapsed";
-  const pathname = useRouterState({ select: (r) => r.location.pathname });
-
-  const handleLinkClick = () => {
-    if (isMobile) {
-      setOpenMobile(false);
-    }
-  };
-
-  const group = (label: string, items: typeof clinical) => (
-    <SidebarGroup className="py-2">
-      {!collapsed && (
-        <SidebarGroupLabel className="flex items-center justify-between px-3 mb-1.5 font-mono text-[0.62rem] uppercase tracking-[0.24em] text-muted-foreground/80 font-semibold">
-          <span>{label}</span>
-          <span className="h-px w-10 bg-sidebar-border/60" />
-        </SidebarGroupLabel>
-      )}
-      <SidebarGroupContent>
-        <SidebarMenu className="space-y-0.5">
-          {items.map((item) => {
-            const active = pathname === item.url;
-            const isSettings = item.url === "/settings";
-
-            return (
-              <SidebarMenuItem key={item.url}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={active}
-                  tooltip={item.title}
-                  className={`relative rounded-xl transition-all duration-200 ${
-                    active
-                      ? "bg-primary/12 text-primary font-semibold border border-primary/25 shadow-xs"
-                      : "text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-foreground"
-                  }`}
-                >
-                  <Link
-                    to={item.url}
-                    onClick={handleLinkClick}
-                    className="group/nav flex items-center gap-3 px-3 py-2 text-xs"
-                  >
-                    {active && (
-                      <span className="absolute left-1 top-1/2 h-4 w-1 -translate-y-1/2 rounded-full bg-primary shadow-sm shadow-primary/50" />
-                    )}
-                    <item.icon
-                      className={`h-4 w-4 shrink-0 transition-transform duration-200 group-hover/nav:scale-110 ${
-                        active
-                          ? "text-primary"
-                          : "text-muted-foreground group-hover/nav:text-foreground"
-                      }`}
-                    />
-                    <span className="truncate flex-1">{item.title}</span>
-
-                    {/* Small badge for settings to emphasize configuration */}
-                    {isSettings && !collapsed && (
-                      <span className="text-[0.6rem] font-mono text-muted-foreground/60 group-hover/nav:text-muted-foreground">
-                        pref
-                      </span>
-                    )}
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            );
-          })}
-        </SidebarMenu>
-      </SidebarGroupContent>
-    </SidebarGroup>
-  );
+  const compact = state === "collapsed" && !isMobile;
+  const path = useRouterState({ select: (r) => r.location.pathname });
+  const user = auth.currentUser;
+  const name = user?.displayName || user?.email || "Clinician";
+  const close = () => setOpenMobile(false);
 
   return (
-    <Sidebar
-      collapsible="icon"
-      className="border-r border-sidebar-border bg-sidebar/95 backdrop-blur-xl"
-    >
-      {/* Sidebar Header Brand */}
-      <SidebarHeader className="border-b border-sidebar-border/60 p-3">
-        <Link
-          to="/dashboard"
-          onClick={handleLinkClick}
-          className="group flex items-center gap-2.5 px-1 py-1 rounded-xl transition-all hover:bg-sidebar-accent/50"
-        >
-          <div className="flex aspect-square size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500/20 via-primary/20 to-primary/10 border border-primary/30 shadow-sm">
-            <Brain className="size-5 text-primary" />
-          </div>
-
-          {!collapsed && (
-            <div className="grid flex-1 text-left leading-tight min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="truncate font-display text-base font-bold tracking-tight text-foreground">
-                  MEDGUIDE AI
-                </span>
-                <Badge
-                  variant="outline"
-                  className="px-1 py-0 text-[0.55rem] font-mono font-bold border-primary/30 bg-primary/10 text-primary"
-                >
-                  CLINICAL
-                </Badge>
-              </div>
-              <span className="truncate text-[0.65rem] uppercase tracking-wider text-muted-foreground font-semibold mt-0.5">
-                Decision Support Suite
-              </span>
-            </div>
-          )}
+    <Sidebar collapsible="icon" className="no-print border-r border-sidebar-border">
+      <SidebarHeader className="h-14 flex-row items-center justify-between border-b border-sidebar-border/70 px-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2">
+        <Link to="/dashboard" onClick={close} className="inline-flex items-center">
+          <Brand compact={compact} />
         </Link>
+        {isMobile && (
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close navigation"
+            className="rounded-lg p-1.5 text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
+          >
+            <X className="size-4" />
+          </button>
+        )}
       </SidebarHeader>
 
-      {/* Navigation Content with Generous Bottom Padding so Settings is never cut off */}
-      <SidebarContent className="px-2 py-3 pb-8 space-y-2 overflow-y-auto">
-        {group("Clinical Care", clinical)}
-        {group("Evidence & Imaging", intelligence)}
-        {group("Audit & Settings", insight)}
+      <SidebarContent className="px-2.5 py-3 group-data-[collapsible=icon]:overflow-y-auto">
+        <nav aria-label="Workspace navigation" className="space-y-4">
+          {sections.map((section) => (
+            <div key={section.title}>
+              {!compact && (
+                <p className="px-2.5 pb-1.5 text-[11px] font-semibold tracking-[0.01em] text-muted-foreground/85">
+                  {section.title}
+                </p>
+              )}
+              <SidebarMenu className="gap-0.5">
+                {section.links.map(([title, url, Icon]) => {
+                  const active = path === url || path.startsWith(url + "/");
+                  return (
+                    <SidebarMenuItem key={url}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={active}
+                        tooltip={title}
+                        className={cn(
+                          "relative h-9 gap-2.5 rounded-lg px-2.5 text-[13.5px] font-medium transition-colors duration-150",
+                          active
+                            ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-primary"
+                            : "text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-foreground",
+                        )}
+                      >
+                        <Link
+                          to={url}
+                          onClick={close}
+                          aria-label={title}
+                          aria-current={active ? "page" : undefined}
+                        >
+                          <Icon
+                            className={cn(
+                              "size-[17px] shrink-0",
+                              active ? "text-primary" : "opacity-80",
+                            )}
+                            strokeWidth={active ? 2.1 : 1.75}
+                          />
+                          {!compact && <span className="truncate">{title}</span>}
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </div>
+          ))}
+        </nav>
       </SidebarContent>
 
-      {/* Clean Status Footer with Theme Switcher and Engine Indicator */}
-      <SidebarFooter className="border-t border-sidebar-border/50 p-2.5 bg-sidebar-accent/15 mt-auto space-y-2">
-        <ThemeToggle collapsed={collapsed} />
-        {collapsed ? (
-          <div className="flex items-center justify-center py-1">
-            <span className="h-2 w-2 rounded-sm bg-emerald-500" title="Clinical Engine Ready" />
-          </div>
-        ) : (
-          <div className="flex items-center justify-between text-[0.68rem] text-muted-foreground px-1 py-0.5">
-            <div className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-sm bg-emerald-500" />
-              <span className="font-medium text-foreground/80">Clinical Engine Ready</span>
-            </div>
-            <span className="font-mono text-[0.62rem] text-muted-foreground/70">V3.0</span>
-          </div>
-        )}
+      <SidebarFooter className="border-t border-sidebar-border/80 p-2.5">
+        <Link
+          to="/settings"
+          title="Workspace settings"
+          aria-label="Workspace settings"
+          onClick={close}
+          className={cn(
+            "flex min-w-0 items-center gap-2.5 rounded-lg p-2 transition-colors hover:bg-sidebar-accent/70 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-1.5",
+            path === "/settings" && "bg-sidebar-accent text-sidebar-accent-foreground",
+          )}
+        >
+          {user?.photoURL ? (
+            <img
+              src={user.photoURL}
+              alt=""
+              className="size-8 shrink-0 rounded-full object-cover ring-1 ring-border"
+            />
+          ) : (
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-xs font-semibold text-primary ring-1 ring-primary/15">
+              {name.charAt(0).toUpperCase()}
+            </span>
+          )}
+          {!compact && (
+            <>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[13px] font-semibold leading-tight text-foreground">
+                  {name}
+                </p>
+                <p className="text-[11px] text-muted-foreground">Settings</p>
+              </div>
+              <Settings className="size-4 shrink-0 text-muted-foreground" />
+            </>
+          )}
+        </Link>
       </SidebarFooter>
     </Sidebar>
   );

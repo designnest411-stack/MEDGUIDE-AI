@@ -31,7 +31,7 @@ function AssistantIndex() {
 
   return (
     <div className="flex min-h-screen items-center justify-center">
-      <p className="font-mono text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
+      <p role="status" className="text-sm text-muted-foreground">
         Opening conversation…
       </p>
     </div>

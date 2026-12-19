@@ -49,27 +49,27 @@ import {
 } from "@/lib/agents/types";
 import { getCollections, useTypedCollection, type ConsultationRecord } from "@/lib/db";
 import { auth } from "@/lib/firebase";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/pipeline")({
   head: () => ({
     meta: [
-      { title: "Agent Pipeline : MEDGUIDE AI" },
+      { title: "Agent Activity : MEDGUIDE AI" },
       {
         name: "description",
-        content:
-          "Operational multi-agent consensus, execution telemetry, and clinical safety auditing.",
+        content: "Operational multi-agent clinical DAG, execution telemetry, and safety auditing.",
       },
     ],
   }),
   errorComponent: ({ error, reset }) => (
-    <AppShell title="Agent Pipeline" subtitle="Pipeline monitoring">
+    <AppShell title="Agent activity" subtitle="Pipeline monitoring">
       <GlassCard className="p-8 text-center">
-        <h2 className="text-lg font-semibold text-destructive">Pipeline Telemetry Error</h2>
+        <h2 className="text-lg font-semibold text-destructive">Pipeline telemetry error</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           {(error as Error)?.message || "Failed to load agent pipeline telemetry."}
         </p>
         <Button onClick={reset} className="mt-4" size="sm">
-          Retry Pipeline
+          Retry pipeline
         </Button>
       </GlassCard>
     </AppShell>
@@ -175,33 +175,27 @@ function PipelinePage() {
   const [selectedConsultationId, setSelectedConsultationId] = useState<string>("latest");
   const [inspectedAgent, setInspectedAgent] = useState<AgentMeta | null>(null);
 
-  // Determine active consultation data to display
   const activeConsultation = useMemo(() => {
-    // 1. Live active consultation run
     if (running && liveResult) {
       return {
         id: "live-running",
-        question: liveResult.question || "Active Real-Time Consultation",
+        question: liveResult.question || "Active real-time consultation",
         result: liveResult as ConsultationResult,
         createdAt: Date.now(),
         isLive: true,
       };
     }
-    // 2. Freshly completed in-memory run (persists even right after completion)
     if (liveResult && Object.keys(liveResult).length > 0 && liveResult.reasoning) {
       return {
         id: "live-recent",
-        question: liveResult.question || "Latest Real-Time Consultation",
+        question: liveResult.question || "Latest real-time consultation",
         result: liveResult as ConsultationResult,
         createdAt: Date.now(),
         isLive: true,
       };
     }
-    // 3. User workspace stored consultations
     if (consultations && consultations.length > 0) {
-      if (selectedConsultationId === "standby") {
-        return null;
-      }
+      if (selectedConsultationId === "standby") return null;
       if (selectedConsultationId === "latest" || !selectedConsultationId) {
         return { ...consultations[0]!, isLive: false };
       }
@@ -213,15 +207,13 @@ function PipelinePage() {
 
   const activeResult: ConsultationResult | null = activeConsultation?.result ?? null;
 
-  // Real summary output per agent (clean idle role description when in standby)
   const getRealAgentSummary = (id: AgentId): { status: AgentStatus; summary: string } => {
     if (running) {
       const st = statuses[id];
       if (st) {
         return {
           status: st.status,
-          summary:
-            st.summary || (st.status === "running" ? "Executing live..." : "Completed execution."),
+          summary: st.summary || (st.status === "running" ? "Executing live…" : "Completed."),
         };
       }
       return { status: "idle", summary: "Queued in execution sequence" };
@@ -244,10 +236,7 @@ function PipelinePage() {
 
     const recordedTrace = activeResult.traces?.find((t) => t.agent === id);
     if (recordedTrace && recordedTrace.summary) {
-      return {
-        status: recordedTrace.status,
-        summary: recordedTrace.summary,
-      };
+      return { status: recordedTrace.status, summary: recordedTrace.summary };
     }
 
     switch (id) {
@@ -269,7 +258,7 @@ function PipelinePage() {
         return {
           status: "done",
           summary: activeResult.graph?.nodes?.length
-            ? `Traversed ${activeResult.graph.nodes.length} nodes and mapped relational disease-symptom-drug pathways.`
+            ? `Traversed ${activeResult.graph.nodes.length} nodes and mapped disease-symptom-drug pathways.`
             : "Walked relational ontology graph for etiology associations.",
         };
       case "clinical-reasoning":
@@ -283,7 +272,7 @@ function PipelinePage() {
         return {
           status: activeResult.drugs?.length ? "done" : "skipped",
           summary: activeResult.drugs?.length
-            ? `Screened ${activeResult.drugs.length} safety finding(s) via RxNorm, DailyMed SPL & openFDA.`
+            ? `Screened ${activeResult.drugs.length} safety finding(s) via RxNorm, DailyMed & openFDA.`
             : "No active medications or allergies supplied.",
         };
       case "medical-image":
@@ -318,7 +307,7 @@ function PipelinePage() {
         return {
           status: "done",
           summary: activeResult.confidence?.band
-            ? `Confidence band: ${activeResult.confidence.band.toUpperCase()} based on retrieval & entailment signals.`
+            ? `Confidence band: ${activeResult.confidence.band} based on retrieval & entailment signals.`
             : "Computed qualitative confidence calibration.",
         };
       case "report":
@@ -335,178 +324,117 @@ function PipelinePage() {
 
   return (
     <AppShell
-      title="Agent Pipeline"
-      subtitle="Operational multi-agent consensus, execution telemetry, and clinical safety auditing"
+      title="Agent activity"
+      subtitle="Trace the adaptive parallel DAG and inspect each agent’s verification payload."
       actions={
         <div className="flex flex-wrap items-center gap-2">
           {activeConsultation?.id && activeConsultation.id !== "live-running" && (
-            <Button asChild size="sm" variant="outline" className="text-xs gap-1.5">
+            <Button asChild size="sm" variant="outline">
               <Link to="/explainability" search={{ id: activeConsultation.id }}>
-                <ScanEye className="h-3.5 w-3.5" /> Explainability Trace
+                <ScanEye className="size-3.5" /> Evidence audit
               </Link>
             </Button>
           )}
-
-          <Button asChild size="sm" className="text-xs gap-1.5 shadow-sm">
+          <Button asChild size="sm">
             <Link to="/consultation">
-              <Stethoscope className="h-3.5 w-3.5" /> New Consultation
+              <Stethoscope className="size-3.5" /> New consultation
             </Link>
           </Button>
         </div>
       }
       wide
     >
-      <div className="space-y-5 max-w-6xl mx-auto">
-        {/* Architecture Telemetry Highlights */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="rounded-2xl border border-border/70 bg-card/60 p-4 shadow-sm backdrop-blur-md space-y-1">
-            <div className="flex items-center justify-between text-muted-foreground">
-              <span className="text-[0.68rem] font-semibold uppercase tracking-wider">
-                Agents Fleet
-              </span>
-              <Bot className="h-4 w-4 text-primary" />
+      <div className="space-y-5">
+        {/* Telemetry Summary Strip */}
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {(
+            [
+              [Bot, "Total agents", AGENTS.length],
+              [Library, "Sources cited", activeResult?.evidence?.length ?? "0"],
+              [ShieldAlert, "Safety flags", activeResult?.safety?.flags?.length ?? "0"],
+              [Sparkles, "Confidence band", activeResult?.confidence?.band ?? "Standby"],
+            ] as const
+          ).map(([Icon, label, value]) => (
+            <div
+              key={label}
+              className="rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(17,24,28,0.03)]"
+            >
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>{label}</span>
+                <Icon className="size-4 text-primary" />
+              </div>
+              <p className="mt-2 font-atlas text-2xl font-medium tabular-nums text-foreground">
+                {value}
+              </p>
             </div>
-            <p className="font-display text-xl font-bold text-foreground">
-              12 <span className="text-xs font-normal text-muted-foreground">Autonomous</span>
-            </p>
-            <p className="text-[0.68rem] text-primary font-medium">Consensus Architecture</p>
-          </div>
-
-          <div className="rounded-2xl border border-border/70 bg-card/60 p-4 shadow-sm backdrop-blur-md space-y-1">
-            <div className="flex items-center justify-between text-muted-foreground">
-              <span className="text-[0.68rem] font-semibold uppercase tracking-wider">
-                Evidence Grounding
-              </span>
-              <Library className="h-4 w-4 text-emerald-500" />
-            </div>
-            <p className="font-display text-xl font-bold text-emerald-600 dark:text-emerald-400">
-              {activeResult?.evidence?.length
-                ? `${activeResult.evidence.length} Citations`
-                : "Standby"}
-            </p>
-            <p className="text-[0.68rem] text-muted-foreground">
-              {activeResult ? "PubMed E-utilities" : "PubMed & WHO Ready"}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-border/70 bg-card/60 p-4 shadow-sm backdrop-blur-md space-y-1">
-            <div className="flex items-center justify-between text-muted-foreground">
-              <span className="text-[0.68rem] font-semibold uppercase tracking-wider">
-                Safety Interceptor
-              </span>
-              <ShieldAlert className="h-4 w-4 text-rose-500" />
-            </div>
-            <p className="font-display text-xl font-bold text-foreground">
-              {activeResult?.safety?.flags?.length
-                ? `${activeResult.safety.flags.length} Flag(s)`
-                : "Active Guardrail"}
-            </p>
-            <p className="text-[0.68rem] text-emerald-600 dark:text-emerald-400 font-medium">
-              {activeResult ? "Deterministic Safety Audit" : "Deterministic Guardrail"}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-border/70 bg-card/60 p-4 shadow-sm backdrop-blur-md space-y-1">
-            <div className="flex items-center justify-between text-muted-foreground">
-              <span className="text-[0.68rem] font-semibold uppercase tracking-wider">
-                Confidence Band
-              </span>
-              <Sparkles className="h-4 w-4 text-sky-500" />
-            </div>
-            <p className="font-display text-xl font-bold text-sky-600 dark:text-sky-400">
-              {activeResult?.confidence?.band
-                ? activeResult.confidence.band.toUpperCase()
-                : "STANDBY"}
-            </p>
-            <p className="text-[0.68rem] text-muted-foreground">
-              {activeResult ? "Multi-Signal Agreement" : "Calibrated on Run"}
-            </p>
-          </div>
+          ))}
         </div>
 
-        {/* Real Consultation Context Bar */}
-        <GlassCard className="p-4 sm:p-5">
+        {/* Active Case Context Bar */}
+        <GlassCard className="p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 text-xs font-semibold ${
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium",
                     running
-                      ? "bg-primary/10 text-primary border border-primary/30"
+                      ? "border-primary/35 bg-secondary text-primary"
                       : activeResult
-                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
-                        : "bg-muted text-muted-foreground border border-border/60"
-                  }`}
+                        ? "border-success/30 bg-success/10 text-success"
+                        : "border-border bg-muted text-muted-foreground",
+                  )}
                 >
                   <span
-                    className={`h-1.5 w-1.5 rounded-sm ${
+                    className={cn(
+                      "size-1.5 rounded-full",
                       running
-                        ? "bg-primary animate-pulse"
+                        ? "animate-pulse bg-primary"
                         : activeResult
-                          ? "bg-emerald-500"
-                          : "bg-primary/80"
-                    }`}
+                          ? "bg-success"
+                          : "bg-muted-foreground",
+                    )}
                   />
-                  {running
-                    ? "Live Pipeline Execution Active"
-                    : activeResult
-                      ? "Audited Real Case Telemetry"
-                      : "Idle Standby · Ready for Clinical Intake"}
+                  {running ? "Running" : activeResult ? "Recorded case" : "Standby"}
                 </span>
-
                 {activeConsultation?.createdAt && (
-                  <span className="text-xs text-muted-foreground font-mono">
+                  <span className="font-mono text-xs text-muted-foreground tabular-nums">
                     {new Date(activeConsultation.createdAt).toLocaleString()}
                   </span>
                 )}
               </div>
-
-              <p className="text-sm font-semibold text-foreground line-clamp-1">
-                {activeConsultation?.question ||
-                  "Pipeline idle on standby. Launch a consultation to execute the adaptive clinical DAG in real time, or select a past case."}
+              <p className="truncate text-sm font-medium text-foreground">
+                {activeConsultation?.question || "Start a consultation or select a saved case."}
               </p>
             </div>
 
-            {/* Case Selector Dropdown if saved consultations exist */}
             {consultations && consultations.length > 0 && !running && (
-              <div className="flex items-center gap-2 shrink-0">
-                <div className="w-full sm:w-[280px]">
+              <div className="flex shrink-0 items-center gap-2">
+                <div className="w-full sm:w-[270px]">
                   <Select
                     value={selectedConsultationId}
                     onValueChange={(val) => setSelectedConsultationId(val)}
                   >
-                    <SelectTrigger className="h-8 text-xs bg-card/60">
-                      <SelectValue placeholder="Telemetry Case..." />
+                    <SelectTrigger aria-label="Select consultation" className="h-8.5 text-xs">
+                      <SelectValue placeholder="Select case…" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="latest">Latest Clinical Run (Active)</SelectItem>
-                      <SelectItem value="standby">All Modules Standby (Clean)</SelectItem>
+                      <SelectItem value="latest">Latest consultation</SelectItem>
+                      <SelectItem value="standby">No case selected</SelectItem>
                       {consultations.map((c, i) => (
                         <SelectItem key={c.id} value={c.id!}>
-                          #{i + 1} {c.question.replace(/^["“”']+|["“”']+$/g, "").slice(0, 32)}...
+                          #{i + 1} {c.question.replace(/^["“”']+|["“”']+$/g, "").slice(0, 34)}…
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-
-                {selectedConsultationId !== "latest" && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setSelectedConsultationId("latest")}
-                    className="h-8 text-xs text-muted-foreground hover:text-foreground"
-                    title="Reset to latest case"
-                  >
-                    Latest
-                  </Button>
-                )}
               </div>
             )}
           </div>
         </GlassCard>
 
-        {/* Consensus Orbit Architecture (Dedicated Hero Visualization) */}
+        {/* Structured 4-Stage DAG Visualizer */}
         <CircularAgentFlow
           onSelectAgent={setInspectedAgent}
           getAgentSummary={getRealAgentSummary}
@@ -514,37 +442,34 @@ function PipelinePage() {
           selectedCaseQuestion={activeConsultation?.question}
         />
 
-        {/* Empty state prompt if zero consultations exist yet */}
         {(!consultations || consultations.length === 0) && !running && (
-          <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6 text-center space-y-3">
-            <h3 className="font-display text-base font-bold text-foreground">
-              Ready for Real Clinical Intake
+          <div className="rounded-xl border border-primary/20 bg-secondary/45 p-6 text-center">
+            <h3 className="font-atlas text-xl font-medium text-foreground">
+              Ready for clinical intake
             </h3>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto">
-              No consultations have been run yet in your encrypted workspace. Enter a patient
-              clinical case to run the adaptive clinical DAG in real time.
+            <p className="mx-auto mt-1.5 max-w-lg text-sm text-muted-foreground">
+              Run a consultation in Case workbench to watch all 11 live stages stream in real time.
             </p>
-            <Button asChild size="sm" className="gap-2">
+            <Button asChild size="sm" className="mt-4">
               <Link to="/consultation">
-                <Stethoscope className="h-4 w-4" /> Start Real Consultation
+                <Stethoscope className="size-4" /> Start consultation
               </Link>
             </Button>
           </div>
         )}
 
-        {/* Detailed Agent Specification & Telemetry Inspector Dialog */}
         {inspectedAgent && (
           <Dialog open={!!inspectedAgent} onOpenChange={(open) => !open && setInspectedAgent(null)}>
-            <DialogContent className="max-w-xl">
+            <DialogContent className="max-w-lg">
               <DialogHeader>
-                <div className="flex items-center gap-2.5 mb-1">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
+                <div className="mb-1 flex items-center gap-2.5">
+                  <div className="flex size-8 items-center justify-center rounded-lg bg-secondary text-primary">
                     {(() => {
                       const Icon = AGENT_ICONS[inspectedAgent.id] || Brain;
-                      return <Icon className="h-4 w-4" />;
+                      return <Icon className="size-4" />;
                     })()}
                   </div>
-                  <DialogTitle className="font-display text-base font-bold">
+                  <DialogTitle className="text-base font-semibold">
                     {inspectedAgent.name}
                   </DialogTitle>
                 </div>
@@ -553,39 +478,34 @@ function PipelinePage() {
                 </DialogDescription>
               </DialogHeader>
 
-              <div className="space-y-4 pt-2">
-                <div className="rounded-xl border border-border/70 bg-card/60 p-3.5 space-y-2">
-                  <p className="font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">
-                    Biomedical Engine & Protocols
+              <div className="space-y-3.5 pt-1">
+                <div className="space-y-1 rounded-xl bg-surface-subtle/70 p-3.5">
+                  <p className="text-[11px] font-medium text-muted-foreground">
+                    Biomedical engine & protocol
                   </p>
-                  <p className="text-xs font-semibold text-foreground">
-                    {AGENT_ENGINE_SPECS[inspectedAgent.id]?.engine ||
-                      "Clinical Intelligence Engine"}
+                  <p className="text-sm font-semibold text-foreground">
+                    {AGENT_ENGINE_SPECS[inspectedAgent.id]?.engine}
                   </p>
-                  <p className="text-xs text-muted-foreground">
-                    {AGENT_ENGINE_SPECS[inspectedAgent.id]?.source ||
-                      "Medical decision support protocol"}
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    {AGENT_ENGINE_SPECS[inspectedAgent.id]?.source}
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-primary/20 bg-primary/5 p-3.5 space-y-1.5">
-                  <p className="font-mono text-[0.65rem] uppercase tracking-wider text-primary font-bold">
-                    Case Output Payload
-                  </p>
-                  <p className="text-xs text-foreground leading-relaxed">
+                <div className="space-y-1 rounded-xl border border-primary/20 bg-secondary/45 p-3.5">
+                  <p className="text-[11px] font-semibold text-primary">Case output payload</p>
+                  <p className="text-xs leading-relaxed text-foreground">
                     {getRealAgentSummary(inspectedAgent.id).summary}
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between pt-2">
-                  <span className="text-[0.65rem] text-muted-foreground font-mono">
-                    Deterministic Guardrails Active
+                <div className="flex items-center justify-between pt-1">
+                  <span className="text-xs text-muted-foreground">
+                    Deterministic guardrails active
                   </span>
-
                   {AGENT_ENGINE_SPECS[inspectedAgent.id]?.moduleRoute && (
-                    <Button asChild size="sm" variant="outline" className="text-xs gap-1.5">
+                    <Button asChild size="sm" variant="outline">
                       <Link to={AGENT_ENGINE_SPECS[inspectedAgent.id]!.moduleRoute!}>
-                        Open Module <ExternalLink className="h-3 w-3" />
+                        Open module <ExternalLink className="size-3.5" />
                       </Link>
                     </Button>
                   )}

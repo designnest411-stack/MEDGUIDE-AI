@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  User,
   ShieldCheck,
   Database,
   Lock,
@@ -33,33 +32,33 @@ import { wipeAll } from "@/lib/db";
 import { DISCLAIMER } from "@/lib/agents/types";
 import { auth, logout } from "@/lib/firebase";
 import { useTheme } from "@/components/theme-provider";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
     meta: [
-      { title: "Clinical Workspace Settings : MEDGUIDE AI" },
+      { title: "Settings : MEDGUIDE AI" },
       {
         name: "description",
         content:
           "Manage clinician profile, display preferences, clinical safety parameters, and cloud records.",
       },
-      { property: "og:title", content: "Clinical Workspace Settings : MEDGUIDE AI" },
+      { property: "og:title", content: "Settings : MEDGUIDE AI" },
       {
         property: "og:description",
-        content:
-          "Clinician profile, workspace preferences, and clinical decision support controls.",
+        content: "Account, workspace preferences, and clinical decision support controls.",
       },
     ],
   }),
   errorComponent: ({ error, reset }) => (
     <AppShell title="Settings" subtitle="Workspace controls">
       <GlassCard className="p-8 text-center">
-        <h2 className="text-lg font-semibold text-destructive">Settings Error</h2>
+        <h2 className="text-lg font-semibold text-destructive">Settings error</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           {(error as Error)?.message || "Failed to load workspace configuration."}
         </p>
         <Button onClick={reset} className="mt-4" size="sm">
-          Retry Settings
+          Retry settings
         </Button>
       </GlassCard>
     </AppShell>
@@ -74,267 +73,269 @@ function SettingsPage() {
   return (
     <AppShell
       title="Settings"
-      subtitle="Clinician profile, clinical safety defaults, and data management"
+      subtitle="Manage your clinician profile, appearance and stored data."
     >
-      <div className="space-y-4 max-w-5xl mx-auto">
-        {/* Clinician Profile & Session Card */}
-        <GlassCard>
-          <CardHeader className="pb-3">
-            <SectionTitle
-              icon={User}
-              title="Clinician Profile"
-              hint="Authenticated clinical session & role"
-            />
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-lg border border-border/70 bg-card/50 p-4">
-              <div className="flex items-center gap-3">
-                {user?.photoURL ? (
-                  <img
-                    src={user.photoURL}
-                    alt=""
-                    className="h-12 w-12 rounded-full object-cover ring-2 ring-primary/40"
-                  />
-                ) : (
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/20 text-sm font-bold text-primary ring-1 ring-primary/30">
-                    {(user?.displayName?.[0] || user?.email?.[0] || "C").toUpperCase()}
-                  </div>
-                )}
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground">
-                    {user?.displayName || "Clinical Decision Support User"}
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    {user?.email || "clinical-workspace@medguide.ai"}
-                  </p>
-                  <div className="mt-1 flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[0.65rem] font-medium text-emerald-600 dark:text-emerald-400">
-                      <CheckCircle2 className="h-3 w-3" /> Active Secure Session
-                    </span>
-                    <span className="text-[0.65rem] text-muted-foreground">
-                      Google OAuth 2.0 Verified
-                    </span>
-                  </div>
+      <div className="mx-auto max-w-5xl space-y-5">
+        {/* Profile */}
+        <GlassCard className="p-5">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-3.5">
+              {user?.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt=""
+                  className="size-12 rounded-full object-cover ring-1 ring-border"
+                />
+              ) : (
+                <div className="flex size-12 items-center justify-center rounded-full bg-secondary text-base font-semibold text-primary">
+                  {(user?.displayName?.[0] || user?.email?.[0] || "C").toUpperCase()}
                 </div>
+              )}
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-base font-semibold text-foreground">
+                    {user?.displayName || "MedGuide clinician"}
+                  </h2>
+                  <span className="inline-flex items-center gap-1 rounded-md border border-success/30 bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success">
+                    <CheckCircle2 className="size-3" /> Signed in
+                  </span>
+                </div>
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  {user?.email || "Google OAuth session"}
+                </p>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => logout()}
-                className="text-destructive hover:bg-destructive/10 hover:text-destructive self-start sm:self-auto text-xs"
-              >
-                Sign out
-              </Button>
             </div>
-          </CardContent>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => logout()}
+              className="self-start border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive sm:self-auto"
+            >
+              Sign out
+            </Button>
+          </div>
         </GlassCard>
 
-        {/* Display & Workspace Preferences */}
-        <div className="grid gap-4 md:grid-cols-2">
-          <GlassCard>
+        {/* Appearance & Safeguards */}
+        <div className="grid gap-5 lg:grid-cols-2">
+          <GlassCard className="flex flex-col">
             <CardHeader className="pb-3">
               <SectionTitle
-                icon={Moon}
-                title="Workspace Appearance"
-                hint="Visual theme & reading comfort"
+                icon={Sun}
+                title="Appearance"
+                hint="Choose light, darkroom, or system"
               />
             </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-xs text-muted-foreground">
-                Select your preferred interface styling. The Obsidian Dark theme is optimized for
-                low-light clinical environments and night ward rounds.
-              </p>
-              <div className="grid grid-cols-3 gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setTheme("light")}
-                  className={`flex flex-col items-center justify-center gap-1.5 rounded-lg border p-3 text-xs font-medium transition-all ${
-                    theme === "light"
-                      ? "border-primary bg-primary/10 text-primary shadow-sm"
-                      : "border-border/70 hover:bg-muted/40 text-muted-foreground"
-                  }`}
-                >
-                  <Sun className="h-4 w-4" />
-                  <span>Clinical Light</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTheme("dark")}
-                  className={`flex flex-col items-center justify-center gap-1.5 rounded-lg border p-3 text-xs font-medium transition-all ${
-                    theme === "dark"
-                      ? "border-primary bg-primary/10 text-primary shadow-sm"
-                      : "border-border/70 hover:bg-muted/40 text-muted-foreground"
-                  }`}
-                >
-                  <Moon className="h-4 w-4" />
-                  <span>Obsidian Dark</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTheme("system")}
-                  className={`flex flex-col items-center justify-center gap-1.5 rounded-lg border p-3 text-xs font-medium transition-all ${
-                    theme === "system"
-                      ? "border-primary bg-primary/10 text-primary shadow-sm"
-                      : "border-border/70 hover:bg-muted/40 text-muted-foreground"
-                  }`}
-                >
-                  <Laptop className="h-4 w-4" />
-                  <span>System Sync</span>
-                </button>
+            <CardContent className="flex flex-1 flex-col justify-between gap-4">
+              <div className="grid grid-cols-3 gap-2.5">
+                {(
+                  [
+                    {
+                      id: "light",
+                      label: "Porcelain",
+                      sub: "Light mode",
+                      icon: Sun,
+                      previewBg: "bg-[#F5F7F6] border-[#DFE6E3]",
+                      previewCard: "bg-white border-[#DFE6E3]",
+                      previewAccent: "bg-[#0D6E68]",
+                    },
+                    {
+                      id: "dark",
+                      label: "Darkroom",
+                      sub: "Dark mode",
+                      icon: Moon,
+                      previewBg: "bg-[#0A0F11] border-[#212E33]",
+                      previewCard: "bg-[#11181B] border-[#212E33]",
+                      previewAccent: "bg-[#34C6BA]",
+                    },
+                    {
+                      id: "system",
+                      label: "System",
+                      sub: "Auto sync",
+                      icon: Laptop,
+                      previewBg:
+                        "bg-gradient-to-r from-[#F5F7F6] 50% to-[#0A0F11] 50% border-border",
+                      previewCard: "bg-card border-border",
+                      previewAccent: "bg-primary",
+                    },
+                  ] as const
+                ).map((item) => {
+                  const active = theme === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setTheme(item.id)}
+                      className={cn(
+                        "flex flex-col items-start rounded-xl border p-2.5 text-left transition-colors",
+                        active
+                          ? "border-primary bg-secondary/60 ring-1 ring-primary/20"
+                          : "border-border bg-card hover:border-primary/35",
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          "mb-2.5 flex h-12 w-full items-end gap-1.5 rounded-lg border p-2",
+                          item.previewBg,
+                        )}
+                      >
+                        <span className={cn("h-5 w-2.5 rounded-sm", item.previewAccent)} />
+                        <span className={cn("h-6 flex-1 rounded-sm border", item.previewCard)} />
+                      </div>
+                      <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                        <item.icon className="size-3.5 text-primary" />
+                        {item.label}
+                      </span>
+                      <span className="text-[11px] text-muted-foreground">{item.sub}</span>
+                    </button>
+                  );
+                })}
               </div>
+
+              <p className="rounded-lg bg-surface-subtle/70 px-3 py-2 text-xs text-muted-foreground">
+                Theme preference is stored locally and applied immediately before first paint.
+              </p>
             </CardContent>
           </GlassCard>
 
-          {/* Clinical Decision Support Safeguards */}
           <GlassCard>
             <CardHeader className="pb-3">
               <SectionTitle
                 icon={ShieldCheck}
-                title="Clinical Decision Support"
-                hint="Active medical safety guardrails"
+                title="Clinical safeguards"
+                hint="Always-on deterministic guardrails"
               />
             </CardHeader>
             <CardContent className="space-y-2.5 text-xs">
-              <div className="flex items-center justify-between rounded-lg border border-border/60 bg-card/40 p-2.5">
-                <div>
-                  <p className="font-semibold text-foreground">Drug Allergy Interceptor</p>
-                  <p className="text-[0.7rem] text-muted-foreground">
-                    Deterministic cross-reactivity screening (penicillins, sulfas, NSAIDs)
-                  </p>
+              {[
+                {
+                  title: "Drug allergy interceptor",
+                  desc: "Cross-reactivity screening for penicillins, sulfonamides and NSAIDs",
+                  status: "Enforced",
+                },
+                {
+                  title: "Evidence grounding",
+                  desc: "Verified PubMed ID, Europe PMC and openFDA label provenance",
+                  status: "Active",
+                },
+                {
+                  title: "Diagnostic uncertainty",
+                  desc: "Qualitative confidence bands with counter-evidence and abstention",
+                  status: "Active",
+                },
+              ].map((item) => (
+                <div
+                  key={item.title}
+                  className="flex items-center justify-between gap-3 rounded-lg bg-surface-subtle/70 p-3"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold text-foreground">{item.title}</p>
+                    <p className="mt-0.5 text-muted-foreground">{item.desc}</p>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-success/30 bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success">
+                    <CheckCircle2 className="size-3" /> {item.status}
+                  </span>
                 </div>
-                <span className="inline-flex items-center gap-1 text-[0.68rem] font-semibold text-emerald-600 dark:text-emerald-400">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Enforced
-                </span>
-              </div>
-              <div className="flex items-center justify-between rounded-lg border border-border/60 bg-card/40 p-2.5">
-                <div>
-                  <p className="font-semibold text-foreground">Evidence Grounding</p>
-                  <p className="text-[0.7rem] text-muted-foreground">
-                    Mandatory PubMed ID and openFDA provenance attribution
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1 text-[0.68rem] font-semibold text-emerald-600 dark:text-emerald-400">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Active
-                </span>
-              </div>
-              <div className="flex items-center justify-between rounded-lg border border-border/60 bg-card/40 p-2.5">
-                <div>
-                  <p className="font-semibold text-foreground">Diagnostic Uncertainty</p>
-                  <p className="text-[0.7rem] text-muted-foreground">
-                    Calibrated confidence scoring with counter-evidence visibility
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1 text-[0.68rem] font-semibold text-emerald-600 dark:text-emerald-400">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Calibrated
-                </span>
-              </div>
+              ))}
             </CardContent>
           </GlassCard>
         </div>
 
-        {/* Data Storage & HIPAA Governance */}
-        <div className="grid gap-4 md:grid-cols-2">
-          {/* Cloud Records Management */}
-          <GlassCard>
+        {/* Data & Governance */}
+        <div className="grid gap-5 lg:grid-cols-2">
+          <GlassCard className="flex flex-col">
             <CardHeader className="pb-3">
               <SectionTitle
                 icon={Database}
-                title="Clinical Records & Cloud Storage"
-                hint="Encrypted synchronization across your devices"
+                title="Records & cloud storage"
+                hint="Per-user isolated Firestore collections"
               />
             </CardHeader>
-            <CardContent className="space-y-3 text-xs">
-              <p className="text-muted-foreground leading-relaxed">
-                Patient records, clinical consultations, imaging studies, and generated reports are
-                encrypted and synchronized securely to your clinician account.
-              </p>
-              <div className="rounded-lg border border-border/60 bg-card/40 p-3 space-y-1.5">
+            <CardContent className="flex flex-1 flex-col justify-between gap-4 text-xs">
+              <div className="space-y-2 rounded-xl bg-surface-subtle/70 p-3.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Storage Security:</span>
-                  <span className="font-medium text-foreground">Multi-Tenant Tenant Isolation</span>
+                  <span className="text-muted-foreground">Tenant isolation</span>
+                  <span className="font-medium text-foreground">Per-UID security rules</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Imaging & Media CDN:</span>
-                  <span className="font-medium text-foreground">Cloud Storage CDN</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Transport & Storage:</span>
-                  <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                    Cloud Firestore + TLS in Transit
+                  <span className="text-muted-foreground">Imaging assets</span>
+                  <span className="font-medium text-foreground">
+                    Cloud Storage CDN / local fallback
                   </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Transport</span>
+                  <span className="font-medium text-success">Cloud Firestore + TLS</span>
                 </div>
               </div>
 
-              <div className="pt-1">
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full gap-1.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30"
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  >
+                    <Trash2 className="size-3.5" /> Clear all saved clinical records
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Delete all saved clinical records?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This permanently deletes all patient profiles, saved consultations, timeline
+                      events, imaging studies, reports, and local assistant threads from this
+                      account. This action cannot be undone.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      onClick={async () => {
+                        await wipeAll();
+                        toast.success("All clinical records cleared from your account.");
+                      }}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      Clear All Saved Clinical Records
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Delete all saved clinical records?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        This will permanently delete all patient profiles, saved consultations,
-                        timeline events, imaging records, reports, and local assistant threads from
-                        this account. This action cannot be undone.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction
-                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                        onClick={async () => {
-                          await wipeAll();
-                          toast.success(
-                            "All clinical records have been cleared from your account.",
-                          );
-                        }}
-                      >
-                        Delete Everything
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </div>
+                      Delete everything
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </CardContent>
           </GlassCard>
 
-          {/* Legal, Statutory & Scope Disclaimers */}
-          <GlassCard>
+          <GlassCard className="flex flex-col">
             <CardHeader className="pb-3">
               <SectionTitle
                 icon={Lock}
-                title="Governance & Policies"
-                hint="Clinical decision support boundaries"
+                title="Governance & policies"
+                hint="Research prototype boundaries"
               />
             </CardHeader>
-            <CardContent className="space-y-3 text-xs leading-relaxed text-muted-foreground">
+            <CardContent className="flex flex-1 flex-col justify-between gap-4 text-xs leading-relaxed text-muted-foreground">
               <p>
-                MEDGUIDE AI is an academic clinical decision support (CDS) research prototype. It is
-                not HIPAA, DPDP, FDA, or CE certified. Use strictly de-identified or synthetic test
-                data and never submit real identifiable protected health information (PHI).
+                MEDGUIDE AI is an academic clinical decision support prototype. It is not HIPAA,
+                DPDP, FDA, or CE certified. Use strictly de-identified or synthetic test data and
+                never submit real identifiable protected health information (PHI).
               </p>
-              <div className="flex gap-2">
-                <Button asChild variant="outline" size="sm" className="flex-1 text-xs gap-1">
+
+              <div className="flex flex-wrap gap-2">
+                <Button asChild variant="outline" size="sm" className="flex-1">
                   <Link to="/privacy">
-                    Privacy Policy <ExternalLink className="h-3 w-3 opacity-70" />
+                    Privacy policy <ExternalLink className="size-3 opacity-70" />
                   </Link>
                 </Button>
-                <Button asChild variant="outline" size="sm" className="flex-1 text-xs gap-1">
+                <Button asChild variant="outline" size="sm" className="flex-1">
                   <Link to="/terms">
-                    Terms & Conditions <ExternalLink className="h-3 w-3 opacity-70" />
+                    Terms of use <ExternalLink className="size-3 opacity-70" />
                   </Link>
                 </Button>
               </div>
-              <div className="rounded-md border border-warning/30 bg-warning/10 p-3 text-[0.72rem] text-warning flex items-start gap-2">
-                <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
+
+              <div className="flex items-start gap-2 rounded-lg border border-warning/25 bg-warning/[0.06] p-3 text-xs text-warning">
+                <ShieldAlert className="mt-0.5 size-4 shrink-0" />
                 <span>{DISCLAIMER}</span>
               </div>
             </CardContent>
